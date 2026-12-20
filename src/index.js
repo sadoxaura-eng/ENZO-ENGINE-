@@ -65,7 +65,7 @@ export default {
       const email = body.customer_email.trim().toLowerCase().slice(0,190);
       const phone = String(body.customer_phone || "").trim().slice(0,40);
       const note = String(body.note || "").trim().slice(0,1000);
-      // A stock value of 0 means unlimited. Positive stock is reserved atomically.
+      // Limited stock is reserved atomically; unlimited products bypass the counter.
       let stockReserved = false;
       if (product.stock_unlimited !== 1) {
         if (product.stock <= 0) return json({ error: "This product is out of stock." }, 409);
