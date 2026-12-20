@@ -1,0 +1,1 @@
+ALTER TABLE products ADD COLUMN stock_unlimited INTEGER NOT NULL DEFAULT 1 CHECK (stock_unlimited IN (0,1));
