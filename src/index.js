@@ -57,7 +57,7 @@ export default {
         return json({ error: "Please provide a product, your name and a valid email." }, 400);
       }
       const product = await env.DB.prepare(
-        "SELECT id,name,price_cents FROM products WHERE id=? AND active=1"
+        "SELECT id,name,price_cents,stock FROM products WHERE id=? AND active=1"
       ).bind(body.product_id).first();
       if (!product) return json({ error: "This product is no longer available." }, 404);
 
@@ -65,11 +65,27 @@ export default {
       const email = body.customer_email.trim().toLowerCase().slice(0,190);
       const phone = String(body.customer_phone || "").trim().slice(0,40);
       const note = String(body.note || "").trim().slice(0,1000);
+      // A stock value of 0 means unlimited. Positive stock is reserved atomically.
+      let stockReserved = false;
+      if (product.stock > 0) {
+        const reservation = await env.DB.prepare(
+          "UPDATE products SET stock=stock-1, updated_at=CURRENT_TIMESTAMP WHERE id=? AND active=1 AND stock>0"
+        ).bind(product.id).run();
+        if (!reservation.meta?.changes) return json({ error: "This product is out of stock." }, 409);
+        stockReserved = true;
+      }
       const id = crypto.randomUUID();
       const reference = "EE-" + crypto.randomUUID().replace(/-/g,"").slice(0,8).toUpperCase();
-      await env.DB.prepare(
-        "INSERT INTO orders (id,reference,product_id,product_name,price_cents,customer_name,customer_email,customer_phone,note,status) VALUES (?,?,?,?,?,?,?,?,?,'pending')"
-      ).bind(id,reference,product.id,product.name,product.price_cents,name,email,phone,note).run();
+      try {
+        await env.DB.prepare(
+          "INSERT INTO orders (id,reference,product_id,product_name,price_cents,customer_name,customer_email,customer_phone,note,status) VALUES (?,?,?,?,?,?,?,?,?,'pending')"
+        ).bind(id,reference,product.id,product.name,product.price_cents,name,email,phone,note).run();
+      } catch (error) {
+        if (stockReserved) {
+          await env.DB.prepare("UPDATE products SET stock=stock+1, updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(product.id).run();
+        }
+        throw error;
+      }
       return json({ ok: true, reference }, 201);
     }
 
