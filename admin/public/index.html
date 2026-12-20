@@ -7,16 +7,17 @@
 <style>
 :root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#100914;color:#fff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#40133d 0,#100914 55%);min-height:100vh}
-main{width:min(900px,92%);margin:48px auto}.brand{color:#ff55d8;letter-spacing:3px;font-weight:900}
+main{width:min(1000px,92%);margin:48px auto}.brand{color:#ff55d8;letter-spacing:3px;font-weight:900}
 h1{margin:8px 0 26px;font-size:clamp(28px,5vw,42px)}h2{font-size:19px}
 .panel{background:#1c1220;border:1px solid #58304f;border-radius:16px;padding:22px;margin:18px 0;box-shadow:0 12px 45px #0005}
 form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-input,textarea,button{font:inherit;border-radius:9px;padding:12px;border:1px solid #68405e;background:#100b14;color:white}
+input,textarea,button,select{font:inherit;border-radius:9px;padding:12px;border:1px solid #68405e;background:#100b14;color:white}
 textarea{grid-column:1/-1;min-height:85px}button{background:#e83db9;border:0;color:#180b17;font-weight:800;cursor:pointer}
 button.delete{background:#42223b;color:#ffb8e9;padding:8px 12px}
 .item{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid #ffffff18}
 .muted{color:#c3aabd;font-size:13px}.price{color:#ff8be0}.status{min-height:22px;color:#ff9cde}
-@media(max-width:600px){form{grid-template-columns:1fr}.item{align-items:flex-start;flex-direction:column}}
+.order-item{padding:16px 0;border-bottom:1px solid #ffffff20;display:grid;grid-template-columns:1fr auto;gap:12px}.order-item p{margin:6px 0;color:#c3aabd;font-size:13px;overflow-wrap:anywhere}.order-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.order-tools select{padding:8px}
+@media(max-width:600px){form{grid-template-columns:1fr}.item{align-items:flex-start;flex-direction:column}.order-item{grid-template-columns:1fr}}
 </style>
 </head>
 <body><main>
@@ -30,14 +31,18 @@ button.delete{background:#42223b;color:#ffb8e9;padding:8px 12px}
 <textarea name="description" placeholder="Product description"></textarea>
 <button type="submit">Add product</button>
 </form><p class="status" id="status" role="status"></p></section>
+<section class="panel"><h2>Orders</h2><div id="orders" class="muted">Loading orders…</div></section>
 <section class="panel"><h2>Products</h2><div id="products" class="muted">Loading products…</div></section>
 </main>
 <script>
-const list=document.querySelector("#products"),status=document.querySelector("#status");
+const list=document.querySelector("#products"),orders=document.querySelector("#orders"),status=document.querySelector("#status");
 async function api(path,options={}){const r=await fetch(path,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});if(!r.ok)throw new Error(r.status===401?"Access login required or admin email not configured.":"Request failed ("+r.status+")");return r.json()}
 async function load(){try{const data=await api("/api/products");list.replaceChildren();if(!data.products.length){list.textContent="No products yet.";return}
 for(const p of data.products){const row=document.createElement("div");row.className="item";const info=document.createElement("div");const name=document.createElement("strong");name.textContent=p.name;const meta=document.createElement("div");meta.className="muted";meta.textContent=(p.category||"Digital")+" · Stock: "+p.stock+" · "+(p.active?"Active":"Inactive");const price=document.createElement("div");price.className="price";price.textContent=(p.price_cents/100).toFixed(2);info.append(name,meta,price);row.append(info);if(p.active){const del=document.createElement("button");del.className="delete";del.textContent="Deactivate";del.addEventListener("click",async()=>{if(!confirm("Deactivate this product?"))return;try{await api("/api/products/"+encodeURIComponent(p.id),{method:"DELETE"});await load()}catch(e){status.textContent=e.message}});row.append(del)}list.append(row)}
 }catch(e){list.textContent=e.message}}
+async function loadOrders(){try{const data=await api("/api/orders");orders.replaceChildren();if(!data.orders.length){orders.textContent="No orders received yet.";return}
+for(const o of data.orders){const row=document.createElement("article");row.className="order-item";const info=document.createElement("div");const title=document.createElement("strong");title.textContent=o.reference+" · "+o.product_name;const details=document.createElement("p");details.textContent=o.customer_name+" · "+o.customer_email+(o.customer_phone?" · "+o.customer_phone:"")+" · "+(o.price_cents/100).toFixed(2);const note=document.createElement("p");note.textContent=o.note||"No note";const date=document.createElement("p");date.textContent=o.created_at;info.append(title,details,note,date);const tools=document.createElement("div");tools.className="order-tools";const select=document.createElement("select");for(const value of ["pending","processing","completed","cancelled"]){const option=document.createElement("option");option.value=value;option.textContent=value;select.append(option)}select.value=o.status;const save=document.createElement("button");save.textContent="Update";save.addEventListener("click",async()=>{try{await api("/api/orders/"+encodeURIComponent(o.id),{method:"PATCH",body:JSON.stringify({status:select.value})});save.textContent="Saved";}catch(e){status.textContent=e.message}});tools.append(select,save);row.append(info,tools);orders.append(row)}
+}catch(e){orders.textContent=e.message}}
 document.querySelector("#add").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{await api("/api/products",{method:"POST",body:JSON.stringify({name:f.get("name"),description:f.get("description"),category:f.get("category"),stock:Number(f.get("stock")),price_cents:Math.round(Number(f.get("price"))*100)})});e.currentTarget.reset();e.currentTarget.elements.category.value="Digital";e.currentTarget.elements.stock.value="0";status.textContent="Product added.";await load()}catch(err){status.textContent=err.message}});
-load();
+load();loadOrders();
 </script></body></html>
