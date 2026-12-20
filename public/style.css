@@ -12,3 +12,5 @@ nav{display:flex;gap:30px;color:#cdbbc9;font-size:13px}.header-actions{display:f
 @media(max-width:700px){.track-section{padding:70px 7%}.track-section h2{font-size:30px}.track-form{grid-template-columns:1fr}.track-form button{padding:14px}.track-meta{align-items:flex-start;flex-direction:column}}
 
 .order-track-link{display:inline-block;margin-top:12px;padding:12px 16px;border:1px solid #ff3eb5;border-radius:4px;background:transparent;color:var(--pink2);font-weight:800;cursor:pointer}.order-track-link:hover{background:#ff3eb51a}
+
+.payment-notice{max-width:650px;margin:10px 0 14px;padding:13px 15px;border:1px solid #ff3eb555;border-left:3px solid var(--pink);border-radius:5px;background:#ff3eb50d;color:#e9bfdc;font-size:13px;line-height:1.7}
