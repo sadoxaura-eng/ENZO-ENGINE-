@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#09050d">
-  <title>ENZO ENGINE X — Digital Marketplace</title>
+  <title>ENZO ENGINE — Digital Marketplace</title>
   <link rel="stylesheet" href="./style.css">
   <script src="./config.js"></script>
   <script defer src="./app.js"></script>
@@ -12,27 +12,30 @@
 <body>
   <header class="topbar">
     <a class="brand" href="#"><span>ENZO</span> ENGINE <b>X</b></a>
-    <nav><a href="#store">Store</a><a href="#features">Features</a><a href="#support">Support</a></nav>
-    <a class="account" href="#account">Account</a>
+    <nav><a href="#store" data-i18n="store">Store</a><a href="#features" data-i18n="features">Features</a><a href="#support" data-i18n="support">Support</a></nav>
+    <div class="header-actions">
+      <select id="language" aria-label="Language"><option value="en">English</option><option value="ar">العربية</option><option value="fr">Français</option></select>
+      <a class="account" href="#account" data-i18n="account">Account</a>
+    </div>
   </header>
   <main>
     <section class="hero">
-      <div class="eyebrow">NEXT-GEN DIGITAL MARKETPLACE</div>
-      <h1>POWER YOUR<br><span>NEXT LEVEL.</span></h1>
-      <p>Discover premium digital products, tools and gaming essentials.</p>
-      <a class="cta" href="#store">Explore Store <i>↗</i></a>
+      <div class="eyebrow" data-i18n="eyebrow">NEXT-GEN DIGITAL MARKETPLACE</div>
+      <h1 data-i18n="headline">POWER YOUR<br><span>NEXT LEVEL.</span></h1>
+      <p data-i18n="intro">Discover premium digital products, tools and gaming essentials.</p>
+      <a class="cta" href="#store"><span data-i18n="explore">Explore Store</span> <i>↗</i></a>
       <div class="hero-mark">X</div>
     </section>
     <section id="features" class="feature-row">
-      <article><strong>01 / PREMIUM</strong><h3>Curated products</h3><p>Digital essentials in one place.</p></article>
-      <article><strong>02 / SECURE</strong><h3>Protected experience</h3><p>Built on Cloudflare infrastructure.</p></article>
-      <article><strong>03 / FAST</strong><h3>Made for mobile</h3><p>A clean experience on every screen.</p></article>
+      <article><strong>01 / PREMIUM</strong><h3 data-i18n="feature1">Curated products</h3><p data-i18n="feature1d">Digital essentials in one place.</p></article>
+      <article><strong>02 / SECURE</strong><h3 data-i18n="feature2">Protected experience</h3><p data-i18n="feature2d">Built on Cloudflare infrastructure.</p></article>
+      <article><strong>03 / FAST</strong><h3 data-i18n="feature3">Made for mobile</h3><p data-i18n="feature3d">A clean experience on every screen.</p></article>
     </section>
     <section id="store" class="store">
-      <div class="section-head"><div><div class="eyebrow">THE COLLECTION</div><h2>Featured products</h2></div><span id="api-status">Connecting…</span></div>
-      <div id="products" class="products"><div class="empty">Loading products…</div></div>
+      <div class="section-head"><div><div class="eyebrow" data-i18n="collection">THE COLLECTION</div><h2 data-i18n="featured">Featured products</h2></div><span id="api-status" data-i18n="connecting">Connecting…</span></div>
+      <div id="products" class="products"><div class="empty" data-i18n="loading">Loading products…</div></div>
     </section>
-    <section id="support" class="support"><div><div class="eyebrow">NEED HELP?</div><h2>We're here to help.</h2></div><p>Contact and support options will be added before launch.</p></section>
+    <section id="support" class="support"><div><div class="eyebrow" data-i18n="help">NEED HELP?</div><h2 data-i18n="helpTitle">We're here to help.</h2></div><p data-i18n="helpText">Contact and support options will be added before launch.</p></section>
   </main>
   <footer><span class="brand"><span>ENZO</span> ENGINE <b>X</b></span><small>© 2026 ENZO ENGINE X. All rights reserved.</small></footer>
 </body>
