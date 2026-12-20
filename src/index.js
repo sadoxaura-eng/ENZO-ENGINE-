@@ -73,6 +73,28 @@ export default {
       return json({ ok: true, reference }, 201);
     }
 
+    if (url.pathname === "/api/orders/track" && request.method === "GET") {
+      const reference = (url.searchParams.get("reference") || "").trim().toUpperCase();
+      const email = (url.searchParams.get("email") || "").trim().toLowerCase();
+
+      if (reference.length < 4 || reference.length > 64 ||
+          email.length > 254 ||
+          !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+        return json({ error: "Please provide a valid order reference and email." }, 400);
+      }
+
+      try {
+        const order = await env.DB.prepare(
+          "SELECT reference,product_name,price_cents,status,created_at FROM orders WHERE reference=? AND customer_email=? LIMIT 1"
+        ).bind(reference, email).first();
+
+        if (!order) return json({ error: "Order not found." }, 404);
+        return json({ order });
+      } catch {
+        return json({ error: "Unable to track this order right now." }, 503);
+      }
+    }
+
     if (url.pathname.startsWith("/api/admin/")) {
       if (!(await requireAdmin(request, env))) return json({ error: "Unauthorized" }, 401);
 
