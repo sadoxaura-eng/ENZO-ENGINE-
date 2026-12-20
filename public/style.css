@@ -14,3 +14,25 @@ nav{display:flex;gap:30px;color:#cdbbc9;font-size:13px}.header-actions{display:f
 .order-track-link{display:inline-block;margin-top:12px;padding:12px 16px;border:1px solid #ff3eb5;border-radius:4px;background:transparent;color:var(--pink2);font-weight:800;cursor:pointer}.order-track-link:hover{background:#ff3eb51a}
 
 .payment-notice{max-width:650px;margin:10px 0 14px;padding:13px 15px;border:1px solid #ff3eb555;border-left:3px solid var(--pink);border-radius:5px;background:#ff3eb50d;color:#e9bfdc;font-size:13px;line-height:1.7}
+
+
+/* ENZO ENGINE X motion system */
+@keyframes enzo-rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes enzo-glow{0%,100%{text-shadow:0 0 12px #ff3eb533}50%{text-shadow:0 0 34px #ff3eb5aa,0 0 60px #9d50ff55}}
+@keyframes enzo-shimmer{to{background-position:220% center}}
+@keyframes enzo-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.hero .eyebrow{animation:enzo-rise .7s both}
+.hero h1{animation:enzo-rise .9s .12s both}
+.hero h1 span{display:inline-block;background:linear-gradient(100deg,var(--pink),#ffd0ec,var(--pink));background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent;animation:enzo-shimmer 6s linear infinite}
+.hero p{animation:enzo-rise .9s .25s both}
+.hero .cta{animation:enzo-rise .9s .35s both;transition:transform .25s,box-shadow .25s}
+.hero .cta:hover{transform:translateY(-4px);box-shadow:0 8px 38px #ff3eb577}
+.hero-mark{animation:enzo-float 7s ease-in-out infinite}
+.feature-row article{animation:enzo-rise .8s both;transition:background .3s,transform .3s}
+.feature-row article:nth-child(2){animation-delay:.12s}.feature-row article:nth-child(3){animation-delay:.24s}
+.feature-row article:hover{background:#160b1b;transform:translateY(-5px)}
+.section-head h2,.track-section h2,.support h2{animation:enzo-rise .8s both}
+.product{animation:enzo-rise .65s both;transition:transform .25s,border-color .25s,box-shadow .25s}
+.product:hover{transform:translateY(-6px);border-color:#ff3eb577;box-shadow:0 14px 38px #0006}
+.topbar .brand{animation:enzo-glow 5s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.hero,.hero-mark,.feature-row article,.product,.section-head h2,.track-section h2,.support h2,.topbar .brand{animation:none!important}}
