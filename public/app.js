@@ -24,7 +24,7 @@ async function loadProducts(){
  try{
   const response=await fetch(`${base}/api/products`);if(!response.ok)throw new Error("API unavailable");
   const data=await response.json();productsCache=data.products||[];statusEl.textContent=t.online;
-  grid.innerHTML=productsCache.map(p=>`<article class="product"><small>${escapeHtml(p.category||t.category)}</small><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.description||t.defaultDescription)}</p><div class="price">${money(p.price_cents)}</div><p class="stock-note">${p.stock>0?p.stock+" "+t.stockLeft:t.unlimited}</p><button class="order-button" data-product-id="${escapeHtml(p.id)}">${t.order}</button></article>`).join("")||'<div class="empty">'+t.empty+'</div>';
+  grid.innerHTML=productsCache.map(p=>`<article class="product"><small>${escapeHtml(p.category||t.category)}</small><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.description||t.defaultDescription)}</p><div class="price">${money(p.price_cents)}</div><p class="stock-note">${p.stock_unlimited===1?t.unlimited:(p.stock>0?p.stock+" "+t.stockLeft:t.outOfStock)}</p><button class="order-button" data-product-id="${escapeHtml(p.id)}">${t.order}</button></article>`).join("")||'<div class="empty">'+t.empty+'</div>';
  }catch(e){statusEl.textContent=t.error;grid.innerHTML='<div class="empty">'+t.error+'</div>';}
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
