@@ -51,6 +51,27 @@ export default {
       return json({ ok: true, id }, 201);
     }
 
+    if (url.pathname === "/api/orders" && request.method === "GET") {
+      const { results } = await env.DB.prepare(
+        "SELECT id,reference,product_name,price_cents,customer_name,customer_email,customer_phone,note,status,created_at FROM orders ORDER BY created_at DESC LIMIT 100"
+      ).all();
+      return json({ orders: results || [] });
+    }
+
+    if (url.pathname.startsWith("/api/orders/") && request.method === "PATCH") {
+      const id = decodeURIComponent(url.pathname.slice("/api/orders/".length));
+      const body = await request.json().catch(() => null);
+      const allowed = ["pending","processing","completed","cancelled"];
+      if (!id || id.includes("/") || !body || !allowed.includes(body.status)) {
+        return json({ error: "Invalid order status." }, 400);
+      }
+      const result = await env.DB.prepare(
+        "UPDATE orders SET status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?"
+      ).bind(body.status,id).run();
+      if (!result.meta?.changes) return json({ error: "Order not found." }, 404);
+      return json({ ok: true });
+    }
+
     if (url.pathname.startsWith("/api/products/") && request.method === "DELETE") {
       const id = decodeURIComponent(url.pathname.slice("/api/products/".length));
       if (!id || id.includes("/")) return json({ error: "Invalid product ID" }, 400);
