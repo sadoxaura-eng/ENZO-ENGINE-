@@ -2,6 +2,11 @@ name = "enzo-engine-x-api"
 main = "src/index.js"
 compatibility_date = "2026-12-20"
 
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
 [[d1_databases]]
 binding = "DB"
 database_name = "enzo-engine-x-db"
@@ -9,7 +14,7 @@ database_id = "REPLACE_WITH_D1_DATABASE_ID"
 migrations_dir = "migrations"
 
 [[r2_buckets]]
-binding = "ASSETS"
+binding = "FILES"
 bucket_name = "enzo-engine-x-assets"
 
 [vars]
