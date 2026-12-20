@@ -1,4 +1,4 @@
-name = "enzo-engine-x-api"
+name = "enzo-engine"
 main = "src/index.js"
 compatibility_date = "2026-12-20"
 
@@ -13,9 +13,6 @@ database_name = "enzo-engine-x-db"
 database_id = "0c67ead5-fb95-448f-8fc5-f89390f2f7d0"
 migrations_dir = "migrations"
 
-[[r2_buckets]]
-binding = "FILES"
-bucket_name = "enzo-engine-x-assets"
 
 [vars]
 ADMIN_EMAIL = "REPLACE_WITH_YOUR_ADMIN_EMAIL"
