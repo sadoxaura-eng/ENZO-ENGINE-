@@ -79,7 +79,7 @@ export default {
 
       if (reference.length < 4 || reference.length > 64 ||
           email.length > 254 ||
-          !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return json({ error: "Please provide a valid order reference and email." }, 400);
       }
 
