@@ -43,6 +43,19 @@ for(const p of data.products){const row=document.createElement("div");row.classN
 async function loadOrders(){try{const data=await api("/api/orders");orders.replaceChildren();if(!data.orders.length){orders.textContent="No orders received yet.";return}
 for(const o of data.orders){const row=document.createElement("article");row.className="order-item";const info=document.createElement("div");const title=document.createElement("strong");title.textContent=o.reference+" · "+o.product_name;const details=document.createElement("p");details.textContent=o.customer_name+" · "+o.customer_email+(o.customer_phone?" · "+o.customer_phone:"")+" · "+(o.price_cents/100).toFixed(2);const note=document.createElement("p");note.textContent=o.note||"No note";const date=document.createElement("p");date.textContent=o.created_at;info.append(title,details,note,date);const tools=document.createElement("div");tools.className="order-tools";const select=document.createElement("select");for(const value of ["pending","processing","completed","cancelled"]){const option=document.createElement("option");option.value=value;option.textContent=value;select.append(option)}select.value=o.status;const save=document.createElement("button");save.textContent="Update";save.addEventListener("click",async()=>{try{await api("/api/orders/"+encodeURIComponent(o.id),{method:"PATCH",body:JSON.stringify({status:select.value})});save.textContent="Saved";}catch(e){status.textContent=e.message}});tools.append(select,save);row.append(info,tools);orders.append(row)}
 }catch(e){orders.textContent=e.message}}
-document.querySelector("#add").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{await api("/api/products",{method:"POST",body:JSON.stringify({name:f.get("name"),description:f.get("description"),category:f.get("category"),stock:Number(f.get("stock")),price_cents:Math.round(Number(f.get("price"))*100)})});e.currentTarget.reset();e.currentTarget.elements.category.value="Digital";e.currentTarget.elements.stock.value="0";status.textContent="Product added.";await load()}catch(err){status.textContent=err.message}});
+const addForm=document.querySelector("#add");
+addForm.addEventListener("submit",async e=>{
+e.preventDefault();
+const form=e.currentTarget;
+const f=new FormData(form);
+try{
+await api("/api/products",{method:"POST",body:JSON.stringify({name:f.get("name"),description:f.get("description"),category:f.get("category"),stock:Number(f.get("stock")),price_cents:Math.round(Number(f.get("price"))*100)})});
+form.reset();
+form.elements.category.value="Digital";
+form.elements.stock.value="0";
+status.textContent="Product added.";
+await load();
+}catch(err){status.textContent=err.message}
+});
 load();loadOrders();
 </script></body></html>
