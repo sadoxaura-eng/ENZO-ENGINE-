@@ -1,0 +1,17 @@
+name = "enzo-engine-x-api"
+main = "src/index.js"
+compatibility_date = "2026-12-20"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "enzo-engine-x-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "ASSETS"
+bucket_name = "enzo-engine-x-assets"
+
+[vars]
+ADMIN_EMAIL = "REPLACE_WITH_YOUR_ADMIN_EMAIL"
+CF_ACCESS_TEAM_DOMAIN = "REPLACE_WITH_TEAM.cloudflareaccess.com"
