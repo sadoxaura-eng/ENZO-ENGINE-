@@ -337,7 +337,7 @@ export default {
       if (url.pathname === "/api/admin/settings" && request.method === "PUT") {
         const body=await request.json().catch(()=>null);
         if(!body || typeof body!=="object" || Array.isArray(body)) return json({error:"Invalid settings."},400);
-        const allowed=["hero_title","hero_subtitle","hero_image","announcement","accent_color","background_color","support_text","hero_eyebrow","hero_cta","collection_label","featured_title","feature1_title","feature1_text","feature3_title","feature3_text","support_title","support_caption","footer_text","telegram_channel_url","telegram_profile_url","language_overrides"];
+        const allowed=["hero_title","hero_subtitle","hero_image","announcement","accent_color","background_color","support_text","hero_eyebrow","hero_cta","collection_label","featured_title","feature1_title","feature1_text","feature3_title","feature3_text","support_title","support_caption","footer_text","telegram_channel_url","telegram_profile_url","language_overrides","store_layout"];
         for(const key of allowed) if(Object.prototype.hasOwnProperty.call(body,key)) {
           const value=String(body[key]??"").slice(0,2000);
           await env.DB.prepare("INSERT INTO site_settings (setting_key,setting_value,updated_at) VALUES (?,?,CURRENT_TIMESTAMP) ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_at=CURRENT_TIMESTAMP").bind(key,JSON.stringify(value)).run();
