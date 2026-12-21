@@ -456,3 +456,67 @@ footer{border-color:#ff75bd22;background:#100710}
  .products{grid-template-columns:1fr!important;gap:16px!important}
  .product{min-height:210px!important}
 }
+
+
+/* ENZO X — vivid pink glow + visible storefront artwork */
+.hero{
+ background:
+  radial-gradient(ellipse at 82% 48%,#ff168b66 0%,#ff168b25 27%,transparent 55%),
+  radial-gradient(ellipse at 12% 12%,#ff4fa32b,transparent 42%),
+  linear-gradient(115deg,#180817 0%,#21091b 52%,#100710 100%)!important;
+}
+.hero-art-wrap{
+ right:2%!important;top:50%!important;
+ width:clamp(310px,39vw,510px)!important;
+ height:82%!important;max-height:560px!important;
+ opacity:1!important;overflow:visible!important;
+ transform:translateY(-50%)!important;
+ filter:drop-shadow(0 0 24px #ff168b55)!important;
+}
+.hero-art-wrap:before{
+ inset:3%!important;
+ background:radial-gradient(circle,#ff168b66 0%,#ff4fa333 38%,transparent 72%)!important;
+ filter:blur(28px)!important;opacity:1!important;
+}
+.hero-art{
+ opacity:1!important;visibility:visible!important;
+ object-fit:contain!important;object-position:center!important;
+ filter:drop-shadow(0 0 16px #ff4fa388) drop-shadow(0 18px 35px #ff168b66)!important;
+}
+.hero-overline,.hero h1,.hero p,.hero .cta{max-width:min(58%,740px)!important}
+.hero:after{
+ border-color:#ff65b5aa!important;
+ box-shadow:0 0 0 35px #ff168b1c,0 0 0 85px #ff168b12,0 0 110px #ff168b55!important;
+}
+.store{
+ background:
+  radial-gradient(ellipse at 50% 0%,#ff168b18,transparent 45%),
+  linear-gradient(180deg,#100710,#1c0a19 48%,#100710)!important;
+}
+.feature-row{background:#ff4fa344!important;border-color:#ff4fa344!important}
+.feature-row article{background:linear-gradient(145deg,#210d1e,#160a16)!important}
+.product,.empty,.order-panel{
+ border-color:#ff4fa366!important;
+ background:linear-gradient(145deg,#32132b,#1c0b1b 76%)!important;
+ box-shadow:0 16px 44px #0007,0 0 22px #ff168b13!important;
+}
+.product:hover{
+ border-color:#ff80c5!important;
+ box-shadow:0 22px 55px #0008,0 0 32px #ff168b35!important;
+}
+.order-button,.order-actions button,.cta,.track-form button{
+ background:linear-gradient(110deg,#ff9bd0 0%,#ff3f9e 52%,#ed168b 100%)!important;
+ box-shadow:0 8px 30px #ff168b55!important;
+}
+@media(max-width:700px){
+ .hero{min-height:700px!important;padding-bottom:250px!important}
+ .hero-art-wrap{
+  right:0!important;left:auto!important;top:auto!important;bottom:4px!important;
+  width:min(82vw,390px)!important;height:48%!important;max-height:350px!important;
+  opacity:1!important;transform:none!important;
+ }
+ .hero-art{opacity:1!important;filter:drop-shadow(0 0 18px #ff4fa399) drop-shadow(0 12px 30px #ff168b77)!important}
+ .hero-overline,.hero h1,.hero p,.hero .cta{max-width:100%!important}
+ .hero h1,.hero p,.hero .cta{position:relative!important;z-index:3!important}
+ .hero:after{width:260px!important;height:260px!important;right:-60px!important;top:34%!important}
+}
