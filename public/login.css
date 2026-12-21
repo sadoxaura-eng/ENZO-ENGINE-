@@ -27,3 +27,27 @@ footer{height:54px;border-top:1px solid var(--line);padding:0 6%;display:flex;al
 @media(max-width:850px){.login-shell{grid-template-columns:1fr}.visual{min-height:390px;padding:65px 9%}.visual-copy{max-width:550px}.visual h1{font-size:clamp(48px,10vw,72px)}.visual-mark{font-size:250px;top:0}.orbit-one{width:390px;height:390px}.orbit-two{width:300px;height:500px}.visual-foot{left:9%;right:9%;bottom:20px}.auth-side{padding:60px 8%}.auth-bottom{margin-top:35px}}
 @media(max-width:480px){.login-nav{height:66px;padding:0 5%}.brand{font-size:13px}.visual{min-height:330px;padding:48px 7%}.visual h1{font-size:46px;letter-spacing:-3px;margin:20px 0 14px}.visual-copy p{font-size:11px;max-width:290px}.visual-tags{margin-top:22px;gap:5px}.visual-tags span{font-size:7px;padding:7px}.visual-foot{font-size:6px;letter-spacing:1px}.auth-side{padding:48px 6%}.auth-options{padding:18px}.auth-card h2{font-size:40px}.mobile-brand{display:block}.auth-bottom{font-size:6px}footer{padding:0 5%;font-size:7px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+
+/* ENZO X member portal refinement */
+.auth-kicker{display:flex;align-items:center;gap:9px;color:#bca7c0;font-size:8px;font-weight:800;letter-spacing:2px;margin-bottom:18px}
+.auth-kicker-dot{width:6px;height:6px;border-radius:50%;background:#ff55bd;box-shadow:0 0 12px #ff55bd}
+.auth-kicker-line{height:1px;width:34px;background:linear-gradient(90deg,#ff55bd66,transparent)}
+.auth-card h2{line-height:1.04;margin:0 0 12px;font-size:clamp(39px,4.2vw,53px);letter-spacing:-2.8px}
+.auth-card h2 span{background:linear-gradient(100deg,#ff4db9,#d5a5ff);background-clip:text;-webkit-background-clip:text;color:transparent}
+.auth-options{border-color:#ff75ce2b;background:linear-gradient(145deg,#21132aee,#100a17ee);box-shadow:0 28px 90px #0008, inset 0 1px #ffffff0c}
+.google-button{background:#ffffff09;border-color:#ffffff24;min-height:54px}
+.google-button:disabled:hover,.email-button:disabled:hover{transform:none}
+.auth-card input{transition:border-color .2s,box-shadow .2s}
+.auth-card input:focus{outline:none;border-color:#ff65c5;box-shadow:0 0 0 3px #ff3eb51b}
+.email-button{min-height:52px;letter-spacing:.3px}
+.notice{border-color:#ffca7040;background:linear-gradient(100deg,#e8b85c12,#e8b85c05);padding:15px}
+.security-line{display:flex;flex-wrap:wrap;gap:12px 18px;margin:20px 0 18px;color:#8f7b91;font-size:7px;letter-spacing:1.1px}
+.security-line b{color:#ff9bd9;margin-right:5px}
+.visual-copy{max-width:620px}
+.visual-copy p{font-size:14px;max-width:400px}
+.visual-tags span{backdrop-filter:blur(10px);border-color:#ff8bd53d}
+.visual-signature{display:flex;align-items:center;gap:12px;margin-top:42px;color:#8f7890;font-size:8px;letter-spacing:2px}
+.signature-bar{height:1px;width:44px;background:linear-gradient(90deg,#ff55bd,#a26aff)}
+.login-nav{border-bottom-color:#ff7ed51c}
+.back{padding:10px 13px;border:1px solid #ffffff19;border-radius:4px;background:#ffffff05}
+@media(max-width:480px){.auth-kicker{font-size:7px}.auth-card h2{font-size:42px}.security-line{gap:9px 13px}.visual-signature{margin-top:28px}}
