@@ -1,56 +1,25 @@
-// Apply administrator-managed storefront settings without replacing language translations.
-(async()=>{
- try{
-  const response=await fetch((window.ENZO_CONFIG?.API_BASE||"")+"/api/site-settings",{cache:"no-store"});
-  if(!response.ok)return; const {settings={}}=await response.json();
-  if(settings.hero_title){const h=document.querySelector(".hero h1");if(h)h.textContent=settings.hero_title;}
-  if(settings.hero_subtitle){const p=document.querySelector(".hero .hero-intro,.hero .intro,.hero p");if(p)p.textContent=settings.hero_subtitle;}
-  if(settings.hero_image){document.querySelectorAll(".hero-art,.ee-intro-art").forEach(img=>img.src=settings.hero_image);}
-  if(settings.accent_color)document.documentElement.style.setProperty("--ee-admin-accent",settings.accent_color);
-  if(settings.background_color){document.documentElement.style.setProperty("--ee-admin-background",settings.background_color);document.body.style.backgroundColor=settings.background_color;}\n  if(settings.accent_color){let theme=document.querySelector("#ee-admin-theme");if(!theme){theme=document.createElement("style");theme.id="ee-admin-theme";document.head.append(theme);}theme.textContent=".ee-admin-announcement{background:"+settings.accent_color+"!important}.hero .cta,.topbar .account{border-color:"+settings.accent_color+"!important}.hero .eyebrow,.store .section-head .eyebrow{color:"+settings.accent_color+"!important}";}
-  if(settings.announcement){let bar=document.querySelector(".ee-admin-announcement");if(!bar){bar=document.createElement("div");bar.className="ee-admin-announcement";document.querySelector(".topbar")?.after(bar);}if(bar){bar.textContent=settings.announcement;bar.style.cssText="padding:10px 16px;text-align:center;font-weight:700;background:var(--ee-admin-accent,#d946ef);color:#fff";}}
-  if(settings.support_text){const p=document.querySelector(".support-caption");if(p)p.textContent=settings.support_text;}
- }catch{}
-})();
-
-// ENZO ENGINE X intro: show once per tab; browser Back restores the page without replaying it.
-(()=>{
- const screen=document.querySelector("#ee-intro");
- if(!screen)return;
- let alreadySeen=false;
- try{alreadySeen=sessionStorage.getItem("ee-intro-seen-v1")==="1";}catch{}
- const finish=()=>{
-  screen.classList.add("is-leaving");
-  document.body.classList.remove("ee-intro-active");
-  document.querySelector("main")?.classList.add("ee-main-reveal");
-  window.setTimeout(()=>screen.remove(),950);
- };
- if(alreadySeen){screen.remove();document.body.classList.remove("ee-intro-active");return;}
- const fill=document.querySelector("#ee-progress-fill");
- const number=document.querySelector("#ee-progress-number");
- const status=document.querySelector("#ee-loading-status");
- let started=Date.now(),finished=false;
- const complete=()=>{
-  if(finished)return;
-  finished=true;
-  try{sessionStorage.setItem("ee-intro-seen-v1","1");}catch{}
-  finish();
- };
- const update=()=>{
-  if(finished||!screen.isConnected)return;
-  const p=Math.min(100,Math.floor((Date.now()-started)/30));
-  if(fill)fill.style.width=p+"%";
-  if(number)number.textContent=String(p);
-  if(status)status.textContent=p<28?"SUMMONING THE ENZO GUARDIAN...":p<62?"CHARGING ANIME CORE...":p<92?"SYNCHRONIZING MARKETPLACE...":"WELCOME TO ENZO ENGINE X";
-  if(p>=100){window.clearInterval(progressTimer);complete();}
- };
- const progressTimer=window.setInterval(update,60);
- window.setTimeout(()=>{window.clearInterval(progressTimer);complete();},3400);
- update();
- window.addEventListener("pageshow",event=>{
-  if(event.persisted){window.clearInterval(progressTimer);complete();}
- });
-})();
+// Administrator-managed storefront settings. Text is applied after each language switch.
+let enzoManagedSettings={};
+function applyEnzoManagedSettings(){
+ const s=enzoManagedSettings,lang=document.querySelector("#language")?.value||"en";
+ const put=(selector,value)=>{if(value!==undefined&&value!==null&&String(value)!==""){document.querySelectorAll(selector).forEach(el=>{el.textContent=String(value);});}};
+ put(".hero h1",s.hero_title);put(".hero .hero-overline .eyebrow",s.hero_eyebrow);put(".hero .hero-intro,.hero .intro,.hero > p",s.hero_subtitle);put(".hero .cta span",s.hero_cta);
+ put(".store .section-head .eyebrow",s.collection_label);put(".store .section-head h2",s.featured_title);
+ put(".feature-premium h3",s.feature1_title);put(".feature-premium p",s.feature1_text);put(".feature-fast h3",s.feature3_title);put(".feature-fast p",s.feature3_text);
+ put("#support h2",s.support_title);put("#support .support-caption",s.support_caption||s.support_text);put("footer small",s.footer_text);
+ if(s.hero_image){try{const u=new URL(s.hero_image,location.href);if(["https:","http:"].includes(u.protocol))document.querySelectorAll(".hero-art,.ee-intro-art").forEach(img=>img.src=u.href);}catch{}}
+ if(s.accent_color&&/^#[0-9a-f]{6}$/i.test(s.accent_color))document.documentElement.style.setProperty("--ee-admin-accent",s.accent_color);
+ if(s.background_color&&/^#[0-9a-f]{6}$/i.test(s.background_color)){document.documentElement.style.setProperty("--ee-admin-background",s.background_color);document.body.style.backgroundColor=s.background_color;}
+ let theme=document.querySelector("#ee-admin-theme");if(!theme){theme=document.createElement("style");theme.id="ee-admin-theme";document.head.append(theme);}
+ const accent=s.accent_color&&/^#[0-9a-f]{6}$/i.test(s.accent_color)?s.accent_color:"#d946ef";theme.textContent=".ee-admin-announcement{background:"+accent+"!important}.hero .cta,.topbar .account{border-color:"+accent+"!important}.hero .eyebrow,.store .section-head .eyebrow{color:"+accent+"!important}";
+ if(Object.prototype.hasOwnProperty.call(s,"announcement")){let bar=document.querySelector(".ee-admin-announcement");if(s.announcement){if(!bar){bar=document.createElement("div");bar.className="ee-admin-announcement";document.querySelector(".topbar")?.after(bar);}if(bar){bar.textContent=String(s.announcement);bar.style.cssText="padding:10px 16px;text-align:center;font-weight:700;background:var(--ee-admin-accent,#d946ef);color:#fff";}}else if(bar)bar.remove();}
+ const channel=document.querySelector(".social-channel"),profile=document.querySelector(".social-profile");
+ for(const [el,value] of [[channel,s.telegram_channel_url],[profile,s.telegram_profile_url]])if(el&&value){try{const u=new URL(value);if(["https:","http:"].includes(u.protocol))el.href=u.href;}catch{}}
+ let overrides=s.language_overrides;if(typeof overrides==="string"){try{overrides=JSON.parse(overrides);}catch{overrides={};}}
+ const selected=overrides&&typeof overrides==="object"&&!Array.isArray(overrides)?overrides[lang]:null;
+ if(selected&&typeof selected==="object"&&!Array.isArray(selected))document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(Object.prototype.hasOwnProperty.call(selected,key)&&typeof selected[key]==="string")el.textContent=selected[key];});
+}
+(async()=>{try{const response=await fetch((window.ENZO_CONFIG?.API_BASE||"")+"/api/site-settings",{cache:"no-store"});if(!response.ok)return;const data=await response.json();enzoManagedSettings=data.settings||{};applyEnzoManagedSettings();}catch{}})();
 const grid=document.querySelector("#products");
 const statusEl=document.querySelector("#api-status");
 const languageSelect=document.querySelector("#language");
@@ -100,7 +69,8 @@ function setLanguage(lang){
  document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(t[key])el.innerHTML=t[key];});
  const track= document.querySelector("#track-form"); if(track){track.elements.reference.placeholder=lang==="ar"?"رقم الطلب (EE-XXXXXXXX)":lang==="fr"?"Référence de commande (EE-XXXXXXXX)":lang==="es"?"Referencia del pedido (EE-XXXXXXXX)":lang==="hi"?"ऑर्डर रेफ़रेंस (EE-XXXXXXXX)":lang==="tr"?"Sipariş referansı (EE-XXXXXXXX)":lang==="zh"?"订单编号 (EE-XXXXXXXX)":lang==="pt"?"Referência do pedido (EE-XXXXXXXX)":lang==="id"?"Referensi pesanan (EE-XXXXXXXX)":lang==="ru"?"Номер заказа (EE-XXXXXXXX)":"Order reference (EE-XXXXXXXX)";track.elements.email.placeholder=lang==="ar"?"البريد الإلكتروني":lang==="fr"?"Adresse e-mail":lang==="es"?"Correo electrónico":lang==="hi"?"ईमेल पता":lang==="tr"?"E-posta adresi":lang==="zh"?"电子邮箱":lang==="pt"?"Endereço de e-mail":lang==="id"?"Alamat email":lang==="ru"?"Электронная почта":"Email address";}
  try{localStorage.setItem("enzo-language",lang);}catch{}
- loadProducts();
+ applyEnzoManagedSettings();
+  loadProducts();
  renderDropSection();
 }
 const money=cents=>new Intl.NumberFormat(languageSelect?.value==="fr"?"fr-FR":languageSelect?.value==="ar"?"ar-MA":"en-US",{style:"currency",currency:"USD"}).format((cents||0)/100);
