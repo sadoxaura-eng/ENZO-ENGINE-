@@ -906,3 +906,103 @@ body:after{
  .products>.product p{font-size:11px}
 }
 @media(max-width:360px){.products{grid-template-columns:1fr}.demo-product .demo-art{min-height:190px}}
+
+
+/* ENZO ENGINE X — refined order tracking card */
+.track-card{
+ width:100%;
+ overflow:hidden;
+ border:1px solid #ff75bd55;
+ border-radius:18px;
+ background:linear-gradient(145deg,#241225 0%,#170d19 72%);
+ box-shadow:0 18px 42px #0004,0 0 24px #ff4fa310;
+}
+.track-card-top strong{
+ color:#ffd2e8;
+ font-family:ui-monospace,SFMono-Regular,monospace;
+ font-size:12px;
+ letter-spacing:.8px;
+ overflow-wrap:anywhere;
+}
+.track-card h3{font-size:clamp(18px,2.4vw,23px);line-height:1.35;overflow-wrap:anywhere}
+.track-steps{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:10px;
+ list-style:none;
+ padding:18px 0 20px;
+ margin:0;
+}
+.track-steps li{
+ position:relative;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:9px;
+ min-width:0;
+ color:#858093;
+ text-align:center;
+ font-size:11px;
+ line-height:1.45;
+}
+.track-steps li:not(:last-child):after{
+ content:"";
+ position:absolute;
+ height:2px;
+ width:calc(100% - 34px);
+ left:calc(50% + 23px);
+ top:15px;
+ background:#ffffff20;
+}
+.track-step-dot{
+ position:relative;
+ z-index:1;
+ display:grid;
+ place-items:center;
+ width:30px;
+ height:30px;
+ border:1px solid #ffffff35;
+ border-radius:50%;
+ background:#17101a;
+ color:#a9a2b2;
+ font-size:11px;
+ font-weight:800;
+}
+.track-steps li.is-done{color:#ffd2e8}
+.track-steps li.is-done .track-step-dot{
+ border-color:#ff8ac2;
+ background:#ff4fa322;
+ color:#ffb7d9;
+ box-shadow:0 0 13px #ff4fa32b;
+}
+.track-steps li.is-current{color:#fff;font-weight:800}
+.track-steps li.is-current .track-step-dot{
+ border-color:#ffc1df;
+ background:linear-gradient(135deg,#ff9bd0,#ff3f9e);
+ color:#260a1b;
+ box-shadow:0 0 0 5px #ff4fa31c,0 0 20px #ff4fa355;
+}
+.track-steps li.is-done:not(:last-child):after{background:linear-gradient(90deg,#ff8ac2,#ff4fa3)}
+.track-cancel-note{
+ margin:10px 0 16px;
+ padding:12px 14px;
+ border:1px solid #ff829055;
+ border-radius:10px;
+ background:#ff526b12;
+ color:#ff9eaa;
+ font-size:12px;
+}
+.track-meta{gap:12px;flex-wrap:wrap}
+.track-meta b{text-align:end;overflow-wrap:anywhere}
+.track-meta .status-pending{color:#ffd479}
+.track-meta .status-processing{color:#8bc9ff}
+.track-meta .status-completed{color:#78e0a5}
+.track-meta .status-cancelled{color:#ff8290}
+@media(max-width:520px){
+ .track-card{padding:17px}
+ .track-steps{gap:4px}
+ .track-steps li{font-size:9px}
+ .track-steps li:not(:last-child):after{width:calc(100% - 27px);left:calc(50% + 18px);top:13px}
+ .track-step-dot{width:26px;height:26px;font-size:10px}
+ .track-meta{font-size:12px}
+}
