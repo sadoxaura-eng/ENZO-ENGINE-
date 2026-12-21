@@ -132,3 +132,14 @@ body.ee-intro-active{overflow:hidden}
 .ee-mascot .ee-anime{animation:guardian-float 3.4s ease-in-out infinite}
 @keyframes guardian-float{0%,100%{transform:translateY(0) rotate(-.4deg)}50%{transform:translateY(-15px) rotate(.8deg)}}
 @media(max-width:700px){.hero-guardian{right:-12px;top:155px;width:190px;opacity:.52}.hero-guardian span{font-size:7px;padding:7px 10px}.hero h1,.hero p,.hero-overline,.hero .cta{max-width:100%;position:relative;z-index:2}.ee-character-stage{height:43vh;max-height:350px}.ee-character-stage .ee-anime{max-height:340px;max-width:88vw;width:auto}.ee-mascot{width:104px;right:10px;bottom:10px}.ee-mascot .ee-anime{width:76px;height:90px}}
+
+/* Intro refinement: crisp guardian, no label plate, fast automatic transition. */
+.ee-character-label{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;font-family:'Space Grotesk',sans-serif;font-size:12px!important;font-weight:900;letter-spacing:4px!important;text-shadow:0 0 18px #a78bfa99}
+.ee-character-stage .ee-anime{filter:drop-shadow(0 10px 34px #8b5cf688)!important;mix-blend-mode:normal!important;mask-image:none!important;opacity:1!important}
+.ee-character-stage:before{filter:blur(7px)!important;opacity:.45}
+.ee-intro-core{padding-top:12px;padding-bottom:12px}
+.ee-loading{position:relative;z-index:5}
+.ee-loading-track{height:10px;box-shadow:0 0 24px #a78bfa55}
+.ee-loading-status{letter-spacing:1.5px}
+.ee-enter{display:none!important}
+@media(max-width:700px){.ee-character-stage{height:43vh;max-height:350px}.ee-character-stage .ee-anime{max-height:340px;max-width:88vw;width:auto}.ee-character-label{font-size:10px!important;letter-spacing:3px!important}}
