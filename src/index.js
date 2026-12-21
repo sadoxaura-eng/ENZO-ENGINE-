@@ -15,16 +15,20 @@ function json(data, status = 200) {
 
 async function requireAdmin(request, env) {
   const token = request.headers.get("CF-Access-Jwt-Assertion");
-  if (!token || !env.CF_ACCESS_TEAM_DOMAIN || !env.ADMIN_EMAIL) return false;
+  if (!token || !env.CF_ACCESS_TEAM_DOMAIN || !env.ADMIN_EMAIL) return null;
   try {
     const issuer = `https://${env.CF_ACCESS_TEAM_DOMAIN}`;
     const JWKS = createRemoteJWKSet(new URL(`${issuer}/cdn-cgi/access/certs`));
     const { payload } = await jwtVerify(token, JWKS, { issuer });
-    return typeof payload.email === "string" &&
-      payload.email.toLowerCase() === env.ADMIN_EMAIL.toLowerCase();
-  } catch {
-    return false;
-  }
+    if (typeof payload.email !== "string") return null;
+    const email = payload.email.toLowerCase();
+    if (email === env.ADMIN_EMAIL.toLowerCase()) return { email, role: "owner", permissions: ["*"] };
+    const record = await env.DB.prepare("SELECT role,permissions,active FROM admin_members WHERE email=?").bind(email).first();
+    if (!record || !record.active) return null;
+    let permissions = [];
+    try { permissions = JSON.parse(record.permissions || "[]"); } catch {}
+    return { email, role: record.role, permissions };
+  } catch { return null; }
 }
 
 export default {
@@ -298,7 +302,54 @@ export default {
     }
 
     if (url.pathname.startsWith("/api/admin/")) {
-      if (!(await requireAdmin(request, env))) return json({ error: "Unauthorized" }, 401);
+      const actor = await requireAdmin(request, env);
+      if (!actor) return json({ error: "Unauthorized" }, 401);
+      const path = url.pathname;
+      const permission = path.includes("/admin-members") || path.includes("/admin-audit") ? "admins" :
+        path.includes("/products") ? "products" : path.includes("/orders") ? "orders" :
+        path.includes("/users") ? "customers" : path.includes("/drops") ? "drops" :
+        path.includes("/settings") ? "store" : "overview";
+      if (actor.role !== "owner" && !actor.permissions.includes("*") && !actor.permissions.includes(permission)) {
+        return json({ error: "You do not have permission to perform this action." }, 403);
+      }
+      const audit = async (action, target = "") => {
+        try { await env.DB.prepare("INSERT INTO admin_audit (id,actor_email,action,target,ip_address) VALUES (?,?,?,?,?)")
+          .bind(crypto.randomUUID(), actor.email, action, String(target).slice(0,180), request.headers.get("CF-Connecting-IP") || "").run(); } catch {}
+      };
+
+      if (path === "/api/admin/admin-members" && request.method === "GET") {
+        const {results}=await env.DB.prepare("SELECT email,role,permissions,active,created_at,updated_at FROM admin_members ORDER BY created_at DESC").all();
+        return json({members:results||[], current:actor});
+      }
+      if (path === "/api/admin/admin-members" && request.method === "POST") {
+        if (actor.role !== "owner") return json({error:"Only the owner can add administrators."},403);
+        const b=await request.json().catch(()=>null);
+        const email=String(b?.email||"").trim().toLowerCase();
+        const roles=["manager","editor","support","analyst"];
+        const validPermissions=["overview","products","orders","customers","drops","store","admins"];
+        const permissions=Array.isArray(b?.permissions)?[...new Set(b.permissions.filter(x=>validPermissions.includes(x)))]:[];
+        if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email===String(env.ADMIN_EMAIL).toLowerCase()||!roles.includes(b?.role)) return json({error:"Enter a valid email and role."},400);
+        await env.DB.prepare("INSERT INTO admin_members (email,role,permissions,active) VALUES (?,?,?,1) ON CONFLICT(email) DO UPDATE SET role=excluded.role,permissions=excluded.permissions,active=1,updated_at=CURRENT_TIMESTAMP")
+          .bind(email,b.role,JSON.stringify(permissions)).run();
+        await audit("admin_member_saved",email);
+        return json({ok:true});
+      }
+      if (path.startsWith("/api/admin/admin-members/") && request.method === "PATCH") {
+        if (actor.role !== "owner") return json({error:"Only the owner can change administrator access."},403);
+        const email=decodeURIComponent(path.slice("/api/admin/admin-members/".length)).toLowerCase();
+        const b=await request.json().catch(()=>null);
+        if(!email||!b||!["manager","editor","support","analyst"].includes(b.role)) return json({error:"Invalid administrator update."},400);
+        const validPermissions=["overview","products","orders","customers","drops","store","admins"];
+        const permissions=Array.isArray(b.permissions)?[...new Set(b.permissions.filter(x=>validPermissions.includes(x)))]:[];
+        await env.DB.prepare("UPDATE admin_members SET role=?,permissions=?,active=?,updated_at=CURRENT_TIMESTAMP WHERE email=?")
+          .bind(b.role,JSON.stringify(permissions),b.active===false?0:1,email).run();
+        await audit("admin_member_updated",email);
+        return json({ok:true});
+      }
+      if (path === "/api/admin/admin-audit" && request.method === "GET") {
+        const {results}=await env.DB.prepare("SELECT actor_email,action,target,ip_address,created_at FROM admin_audit ORDER BY created_at DESC LIMIT 250").all();
+        return json({events:results||[]});
+      }
 
       if (url.pathname === "/api/admin/drops" && request.method === "GET") {
         const {results}=await env.DB.prepare("SELECT * FROM enzo_drops ORDER BY created_at DESC").all();
@@ -321,11 +372,13 @@ export default {
         if(b.title!==undefined&&(!String(b.title).trim()||String(b.title).length>120)) return json({error:"Invalid drop title."},400);
         const vals=fields.map(k=>k==="active"?(b[k]?1:0):b[k]);
         await env.DB.prepare("UPDATE enzo_drops SET "+fields.map(k=>k+"=?").join(",")+",updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(...vals,id).run();
+        await audit("drop_updated",id);
         return json({ok:true});
       }
       if (url.pathname.startsWith("/api/admin/drops/") && request.method === "DELETE") {
         const id=decodeURIComponent(url.pathname.slice("/api/admin/drops/".length));
         await env.DB.prepare("UPDATE enzo_drops SET active=0,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(id).run();
+        await audit("drop_archived",id);
         return json({ok:true});
       }
 
@@ -342,6 +395,7 @@ export default {
           const value=String(body[key]??"").slice(0,2000);
           await env.DB.prepare("INSERT INTO site_settings (setting_key,setting_value,updated_at) VALUES (?,?,CURRENT_TIMESTAMP) ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_at=CURRENT_TIMESTAMP").bind(key,JSON.stringify(value)).run();
         }
+        await audit("store_settings_updated","site_settings");
         return json({ok:true});
       }
 
@@ -389,6 +443,7 @@ export default {
         });
         const sql = "UPDATE products SET "+fields.map(k=>k+"=?").join(",")+",updated_at=CURRENT_TIMESTAMP WHERE id=?";
         await env.DB.prepare(sql).bind(...values,id).run();
+        await audit("product_updated",id);
         return json({ok:true});
       }
 
@@ -412,6 +467,7 @@ export default {
           body.price_cents, String(body.category || "Digital").slice(0,80), body.image_key ? String(body.image_key).slice(0,1000) : null,
           Math.max(0, Math.floor(Number(body.stock) || 0)), body.stock_unlimited === false ? 0 : 1,
           body.active === false ? 0 : 1, body.release_at || null, body.expires_at || null).run();
+        await audit("product_created",id);
         return json({ ok: true, id }, 201);
       }
 
@@ -433,6 +489,7 @@ export default {
           "UPDATE orders SET status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?"
         ).bind(body.status,id).run();
         if (!result.meta?.changes) return json({ error: "Order not found." }, 404);
+        await audit("order_status_changed",id+":"+body.status);
         return json({ ok: true });
       }
 
