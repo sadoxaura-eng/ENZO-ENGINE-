@@ -1096,3 +1096,18 @@ body.ee-quickview-open{overflow:hidden}
 .ee-drop-art .ee-drop-demo{z-index:2}
 .ee-drop-empty{grid-column:1/-1;text-align:center;padding:28px;color:var(--muted,#9aa3b7)}
 .ee-drop-card-body>p{color:var(--muted,#9aa3b7);font-size:12px;line-height:1.6;margin:8px 0}
+
+/* Public rolling 24-hour store analytics */
+.ee-live-stats{position:relative;max-width:1080px;margin:34px auto;padding:23px clamp(18px,4vw,38px);border:1px solid #8b75e544;border-radius:17px;background:radial-gradient(ellipse at 10% 0%,#8b75e51c,transparent 50%),linear-gradient(145deg,#121526,#0b0e19);box-shadow:0 16px 44px #0004;text-align:center;overflow:hidden}
+.ee-live-stats-heading{display:flex;align-items:center;justify-content:center;gap:9px;color:#c9baff;font-size:10px;font-weight:900;letter-spacing:1.8px}
+.ee-live-dot{width:7px;height:7px;border-radius:50%;background:#58e6b1;box-shadow:0 0 12px #58e6b1;animation:ee-live-pulse 1.8s infinite}
+.ee-live-stats-heading small{margin-left:5px;padding:5px 8px;border:1px solid #ffffff20;border-radius:6px;color:#aeb4c7;font-size:8px;letter-spacing:1px}
+.ee-live-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:620px;margin:20px auto 12px}
+.ee-live-stats-grid article{display:grid;gap:6px;padding:7px 14px}
+.ee-live-stats-grid article+article{border-left:1px solid #ffffff18}
+.ee-live-stats-grid strong{color:#f3edff;font-family:'Space Grotesk',sans-serif;font-size:clamp(28px,5vw,42px);font-weight:900;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}
+.ee-live-stats-grid span{color:#9fa8bf;font-size:11px}
+.ee-live-stats>p{margin:0;color:#717d96;font-size:9px;letter-spacing:.3px}
+[dir=rtl] .ee-live-stats-grid article+article{border-left:0;border-right:1px solid #ffffff18}
+@keyframes ee-live-pulse{50%{opacity:.45;box-shadow:0 0 4px #58e6b1}}
+@media(max-width:520px){.ee-live-stats{margin:22px 16px;padding:20px 12px}.ee-live-stats-heading{font-size:8px;letter-spacing:1px}.ee-live-stats-heading small{font-size:7px}.ee-live-stats-grid{margin:15px auto 10px}.ee-live-stats-grid span{font-size:10px}}
