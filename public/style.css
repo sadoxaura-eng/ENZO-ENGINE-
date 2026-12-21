@@ -387,3 +387,40 @@ footer{border-color:#ff75bd22;background:#100710}
  .ee-intro-art{width:94vw!important;height:75svh!important}
  .ee-intro-overlay{width:76vw!important;bottom:5vh!important}
 }
+
+
+/* Animated ENZO artwork inside the public storefront */
+.hero{position:relative}
+.hero-art-wrap{
+ position:absolute;z-index:0;right:5%;top:50%;
+ width:clamp(250px,34vw,440px);height:min(78%,520px);
+ transform:translateY(-50%);display:grid;place-items:center;
+ pointer-events:none;overflow:visible;
+}
+.hero-art-wrap:before{
+ content:"";position:absolute;inset:12%;border-radius:50%;
+ background:radial-gradient(circle,#ff4fa344,transparent 68%);
+ filter:blur(22px);animation:hero-art-glow 4.8s ease-in-out infinite;
+}
+.hero-art{
+ position:relative;display:block;width:100%;height:100%;
+ object-fit:contain;object-position:center;
+ filter:drop-shadow(0 18px 34px #ff4fa344);
+ animation:hero-art-float 5.2s ease-in-out infinite;
+ transform-origin:50% 55%;
+}
+.hero-overline,.hero h1,.hero p,.hero .cta,.hero-index{z-index:2}
+.hero-overline,.hero h1,.hero p,.hero .cta{max-width:min(62%,760px)}
+@keyframes hero-art-float{
+ 0%,100%{transform:translate3d(0,0,0) rotate(-1deg) scale(1)}
+ 50%{transform:translate3d(0,-13px,0) rotate(1deg) scale(1.025)}
+}
+@keyframes hero-art-glow{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:.9;transform:scale(1.08)}}
+@media(max-width:700px){
+ .hero-art-wrap{right:-5%;top:48%;width:54vw;height:55%;opacity:.34}
+ .hero-overline,.hero h1,.hero p,.hero .cta{max-width:100%}
+ .hero-art{filter:drop-shadow(0 10px 24px #ff4fa355)}
+}
+@media(prefers-reduced-motion:reduce){
+ .hero-art,.hero-art-wrap:before{animation:none!important}
+}
