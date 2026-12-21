@@ -173,3 +173,24 @@ footer{height:54px;border-top:1px solid var(--line);padding:0 6%;display:flex;al
 @media(prefers-reduced-motion:reduce){
  .ee-global-orb,.ee-orb,.hero-orb{animation:ee-crystal-drift 3.2s ease-in-out infinite!important}
 }
+
+
+/* Performance tune: fewer, lighter crystal particles */
+.ee-global-orb,.ee-orb,.hero-orb{
+ filter:none!important;
+ box-shadow:0 0 5px #39caff,0 0 11px #087cff!important;
+ animation:ee-crystal-light 5.8s ease-in-out infinite alternate!important;
+ will-change:auto!important;
+}
+.ee-global-orb{width:9px!important;height:14px!important}
+.ee-global-orb:nth-child(2n){animation-duration:7s!important}
+.ee-global-orb:nth-child(3n){animation-duration:6.4s!important}
+.ee-orb-field .ee-orb{width:10px!important;height:15px!important}
+.ee-global-orb:nth-child(3n)::before,.ee-orb:nth-child(3n)::before{display:none!important}
+@keyframes ee-crystal-light{
+ from{transform:translate3d(-9px,10px,0) rotate(-18deg)}
+ to{transform:translate3d(12px,-16px,0) rotate(42deg)}
+}
+@media(prefers-reduced-motion:reduce){
+ .ee-global-orb,.ee-orb,.hero-orb{animation:ee-crystal-light 5.8s ease-in-out infinite alternate!important}
+}
