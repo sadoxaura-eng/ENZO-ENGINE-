@@ -304,3 +304,29 @@ footer{border-color:#ff75bd22;background:#100710}
  .ee-intro-overline{font-size:8px!important}
  .ee-loading{margin-top:12px!important}
 }
+
+
+/* ENZO ENGINE X — custom full-screen artwork intro */
+.ee-intro{background:#100710!important;isolation:isolate}
+.ee-intro-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;z-index:0}
+.ee-intro-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,#10071018 0%,#10071012 48%,#100710d9 100%)}
+.ee-intro-layout{display:none!important}
+.ee-intro-overlay{position:absolute;z-index:3;left:50%;bottom:4vh;transform:translateX(-50%);width:min(760px,92vw);text-align:center;padding:18px 22px;border:1px solid #ff8ac255;border-radius:20px;background:linear-gradient(180deg,#170915c9,#100710ed);box-shadow:0 12px 50px #0009,0 0 32px #ff4fa322;backdrop-filter:blur(10px)}
+.ee-intro-kicker{font-size:9px;letter-spacing:3px;color:#ffd0e8;font-weight:900}
+.ee-intro-brand{margin:5px 0;font-family:'Space Grotesk',sans-serif;font-size:clamp(30px,5.5vw,58px);font-weight:950;letter-spacing:-2px;color:#fff;text-shadow:0 0 25px #ff4fa366;line-height:1.05}
+.ee-intro-brand b{color:#ff69b4}.ee-crown{display:inline-block;color:#ff9acb;font-size:.48em;line-height:1.1;text-shadow:0 0 18px #ff4fa3}
+.ee-intro-tagline{font-size:10px;letter-spacing:3px;color:#ffc0df;font-weight:800}
+.ee-intro-features{display:flex;justify-content:center;gap:clamp(9px,3vw,28px);flex-wrap:wrap;margin:15px 0 9px;color:#ffe1ef;font-size:9px;font-weight:800;letter-spacing:1px}
+.ee-intro-credit{font-size:10px;letter-spacing:2px;color:#ff9acb;font-weight:900}
+.ee-intro-overlay .ee-loading{margin-top:12px!important}
+.ee-intro-overlay .ee-loading-track{height:8px!important}
+.ee-intro-overlay .ee-loading-status{font-size:8px;letter-spacing:2px}
+@media(max-width:700px){
+ .ee-intro-art{object-fit:cover;object-position:center center}
+ .ee-intro-overlay{bottom:2vh;padding:13px 12px;width:94vw}
+ .ee-intro-kicker{font-size:7px;letter-spacing:1.5px}
+ .ee-intro-brand{font-size:clamp(27px,8vw,39px)}
+ .ee-intro-tagline{font-size:8px;letter-spacing:1.5px}
+ .ee-intro-features{gap:7px 12px;font-size:7px;margin:10px 0 7px}
+ .ee-intro-credit{font-size:8px}
+}
