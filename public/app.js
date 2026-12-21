@@ -2,6 +2,10 @@
 let enzoManagedSettings={};
 function applyEnzoManagedSettings(){
  const s=enzoManagedSettings,lang=document.querySelector("#language")?.value||"en";
+ let layout=s.store_layout;if(typeof layout==="string"){try{layout=JSON.parse(layout)}catch{layout={}}}
+ const sectionMap={hero:".hero",features:"#features",store:"#store",track:"#track",support:"#support"};
+ for(const [key,selector] of Object.entries(sectionMap)){const el=document.querySelector(selector);if(el)el.hidden=!!layout&&layout[key]===false;}
+ if(layout&&Array.isArray(layout.order)){const main=document.querySelector("main");if(main){const nodes=layout.order.map(k=>document.querySelector(sectionMap[k])).filter(Boolean);for(const node of nodes)main.append(node);}}
  const put=(selector,value)=>{if(value!==undefined&&value!==null&&String(value)!==""){document.querySelectorAll(selector).forEach(el=>{el.textContent=String(value);});}};
  put(".hero h1",s.hero_title);put(".hero .hero-overline .eyebrow",s.hero_eyebrow);put(".hero .hero-intro,.hero .intro,.hero > p",s.hero_subtitle);put(".hero .cta span",s.hero_cta);
  put(".store .section-head .eyebrow",s.collection_label);put(".store .section-head h2",s.featured_title);
