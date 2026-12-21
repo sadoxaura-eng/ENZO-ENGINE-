@@ -61,17 +61,10 @@ export default {
         nonce,
         prompt: "select_account"
       }).toString();
-      return new Response(null, {
-        status: 302,
-        headers: {
-          "Location": google.toString(),
-          "Set-Cookie": [
-            "enzo_oauth_state=" + state + "; Path=/api/auth/google; HttpOnly; Secure; SameSite=Lax; Max-Age=600",
-            "enzo_oauth_nonce=" + nonce + "; Path=/api/auth/google; HttpOnly; Secure; SameSite=Lax; Max-Age=600"
-          ].join(", "),
-          "Cache-Control": "no-store"
-        }
-      });
+      const headers = new Headers({ "Location": google.toString(), "Cache-Control": "no-store" });
+      headers.append("Set-Cookie", "enzo_oauth_state=" + state + "; Path=/api/auth/google; HttpOnly; Secure; SameSite=Lax; Max-Age=600");
+      headers.append("Set-Cookie", "enzo_oauth_nonce=" + nonce + "; Path=/api/auth/google; HttpOnly; Secure; SameSite=Lax; Max-Age=600");
+      return new Response(null, { status: 302, headers });
     }
 
     if (url.pathname === "/api/auth/google/callback" && request.method === "GET") {
@@ -116,18 +109,14 @@ export default {
         const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
         await env.DB.prepare("INSERT INTO sessions (id,user_id,token_hash,expires_at) VALUES (?,?,?,?)")
           .bind(crypto.randomUUID(), user.id, sessionHash, expiresAt).run();
-        return new Response(null, {
-          status: 302,
-          headers: {
-            "Location": "https://enzo-engine.sadoxaura.workers.dev/login.html?auth=success",
-            "Set-Cookie": [
-              "__Host-enzo_session=" + session + "; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000",
-              "enzo_oauth_state=; Path=/api/auth/google; HttpOnly; Secure; SameSite=Lax; Max-Age=0",
-              "enzo_oauth_nonce=; Path=/api/auth/google; HttpOnly; Secure; SameSite=Lax; Max-Age=0"
-            ].join(", "),
-            "Cache-Control": "no-store"
-          }
+        const headers = new Headers({
+          "Location": "https://enzo-engine.sadoxaura.workers.dev/login.html?auth=success",
+          "Cache-Control": "no-store"
         });
+        headers.append("Set-Cookie", "__Host-enzo_session=" + session + "; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000");
+        headers.append("Set-Cookie", "enzo_oauth_state=; Path=/api/auth/google; HttpOnly; Secure; SameSite=Lax; Max-Age=0");
+        headers.append("Set-Cookie", "enzo_oauth_nonce=; Path=/api/auth/google; HttpOnly; Secure; SameSite=Lax; Max-Age=0");
+        return new Response(null, { status: 302, headers });
       } catch {
         return fail("google_signin_failed");
       }
