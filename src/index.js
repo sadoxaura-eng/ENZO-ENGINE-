@@ -361,6 +361,7 @@ export default {
         const id=crypto.randomUUID();
         await env.DB.prepare("INSERT INTO enzo_drops (id,title,subtitle,description,image_url,release_at,expires_at,active) VALUES (?,?,?,?,?,?,?,?)")
           .bind(id,b.title.trim().slice(0,120),String(b.subtitle||"").slice(0,180),String(b.description||"").slice(0,3000),String(b.image_url||"").slice(0,1000),b.release_at||null,b.expires_at||null,b.active===false?0:1).run();
+        await audit("drop_created",id);
         return json({ok:true,id},201);
       }
       if (url.pathname.startsWith("/api/admin/drops/") && request.method === "PATCH") {
