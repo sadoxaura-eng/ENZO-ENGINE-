@@ -418,16 +418,22 @@ export default {
 
       if (url.pathname === "/api/admin/dashboard" && request.method === "GET") {
         try {
-          const [p,o,u,visits,uniqueVisitors,registrationsToday,visitsByDay] = await Promise.all([
+          const [p,o,u,registrationsToday] = await Promise.all([
             env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN active=1 THEN 1 ELSE 0 END) AS active FROM products").first(),
             env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) AS pending, SUM(CASE WHEN status='completed' THEN price_cents ELSE 0 END) AS completed_value FROM orders").first(),
             env.DB.prepare("SELECT COUNT(*) AS total FROM users").first(),
-            env.DB.prepare("SELECT COUNT(*) AS total FROM site_analytics").first(),
-            env.DB.prepare("SELECT COUNT(DISTINCT visitor_hash) AS total FROM site_analytics").first(),
-            env.DB.prepare("SELECT COUNT(*) AS total FROM users WHERE date(created_at)=date('now')").first(),
-            env.DB.prepare("SELECT date(viewed_at) AS day,COUNT(*) AS views,COUNT(DISTINCT visitor_hash) AS visitors FROM site_analytics WHERE viewed_at>=datetime('now','-6 days') GROUP BY date(viewed_at) ORDER BY day ASC").all()
+            env.DB.prepare("SELECT COUNT(*) AS total FROM users WHERE date(created_at)=date('now')").first()
           ]);
-          return json({ products:p || {}, orders:o || {}, users:u || {}, analytics:{visits:visits?.total||0,unique_visitors:uniqueVisitors?.total||0,registrations_today:registrationsToday?.total||0,days:visitsByDay?.results||[]} });
+          let analytics={visits:0,unique_visitors:0,registrations_today:registrationsToday?.total||0,days:[]};
+          try {
+            const [visits,uniqueVisitors,visitsByDay] = await Promise.all([
+              env.DB.prepare("SELECT COUNT(*) AS total FROM site_analytics").first(),
+              env.DB.prepare("SELECT COUNT(DISTINCT visitor_hash) AS total FROM site_analytics").first(),
+              env.DB.prepare("SELECT date(viewed_at) AS day,COUNT(*) AS views,COUNT(DISTINCT visitor_hash) AS visitors FROM site_analytics WHERE viewed_at>=datetime('now','-6 days') GROUP BY date(viewed_at) ORDER BY day ASC").all()
+            ]);
+            analytics={...analytics,visits:visits?.total||0,unique_visitors:uniqueVisitors?.total||0,days:visitsByDay?.results||[]};
+          } catch {}
+          return json({ products:p || {}, orders:o || {}, users:u || {}, analytics });
         } catch { return json({ error:"Dashboard data unavailable. Check database migrations." },503); }
       }
 
