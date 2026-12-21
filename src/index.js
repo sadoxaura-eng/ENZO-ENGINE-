@@ -424,14 +424,17 @@ export default {
             env.DB.prepare("SELECT COUNT(*) AS total FROM users").first(),
             env.DB.prepare("SELECT COUNT(*) AS total FROM users WHERE date(created_at)=date('now')").first()
           ]);
-          let analytics={visits:0,unique_visitors:0,registrations_today:registrationsToday?.total||0,days:[]};
+          let analytics={visits:0,unique_visitors:0,today:0,last_7_days:0,this_month:0,registrations_today:registrationsToday?.total||0,days:[]};
           try {
-            const [visits,uniqueVisitors,visitsByDay] = await Promise.all([
+            const [visits,uniqueVisitors,today,last7,month,visitsByDay] = await Promise.all([
               env.DB.prepare("SELECT COUNT(*) AS total FROM site_analytics").first(),
               env.DB.prepare("SELECT COUNT(DISTINCT visitor_hash) AS total FROM site_analytics").first(),
+              env.DB.prepare("SELECT COUNT(*) AS total FROM site_analytics WHERE date(viewed_at)=date('now')").first(),
+              env.DB.prepare("SELECT COUNT(*) AS total FROM site_analytics WHERE viewed_at>=datetime('now','-6 days')").first(),
+              env.DB.prepare("SELECT COUNT(*) AS total FROM site_analytics WHERE date(viewed_at)>=date('now','start of month')").first(),
               env.DB.prepare("SELECT date(viewed_at) AS day,COUNT(*) AS views,COUNT(DISTINCT visitor_hash) AS visitors FROM site_analytics WHERE viewed_at>=datetime('now','-6 days') GROUP BY date(viewed_at) ORDER BY day ASC").all()
             ]);
-            analytics={...analytics,visits:visits?.total||0,unique_visitors:uniqueVisitors?.total||0,days:visitsByDay?.results||[]};
+            analytics={...analytics,visits:visits?.total||0,unique_visitors:uniqueVisitors?.total||0,today:today?.total||0,last_7_days:last7?.total||0,this_month:month?.total||0,days:visitsByDay?.results||[]};
           } catch {}
           return json({ products:p || {}, orders:o || {}, users:u || {}, analytics });
         } catch { return json({ error:"Dashboard data unavailable. Check database migrations." },503); }
