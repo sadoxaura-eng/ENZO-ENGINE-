@@ -18,9 +18,30 @@ button.delete{background:#42223b;color:#ffb8e9;padding:8px 12px}
 .muted{color:#c3aabd;font-size:13px}.price{color:#ff8be0}.status{min-height:22px;color:#ff9cde}
 .order-item{padding:16px 0;border-bottom:1px solid #ffffff20;display:grid;grid-template-columns:1fr auto;gap:12px}.order-item p{margin:6px 0;color:#c3aabd;font-size:13px;overflow-wrap:anywhere}.order-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.order-tools select{padding:8px}
 @media(max-width:600px){form{grid-template-columns:1fr}.item{align-items:flex-start;flex-direction:column}.order-item{grid-template-columns:1fr}}
+/* ENZO entrance — lightweight, responsive and reduced-motion friendly */
+body{overflow-x:hidden}
+.intro-screen{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 42%,#52144d 0,#160b1b 43%,#09060d 100%);transition:opacity .55s ease,visibility .55s ease}
+.intro-screen.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.intro-grid{position:absolute;inset:0;opacity:.12;background-image:linear-gradient(#ff8bd51a 1px,transparent 1px),linear-gradient(90deg,#ff8bd51a 1px,transparent 1px);background-size:46px 46px;mask-image:radial-gradient(ellipse at center,#000,transparent 75%)}
+.intro-content{position:relative;width:min(620px,100%);text-align:center;animation:intro-rise .8s ease both}
+.intro-mark{width:82px;height:82px;margin:0 auto 28px;display:grid;place-items:center;border:1px solid #ff62d877;border-radius:22px;color:#ff79d9;font-size:38px;font-weight:950;letter-spacing:-4px;box-shadow:0 0 45px #ff3eb522,inset 0 0 28px #ff3eb511;transform:rotate(-6deg)}
+.intro-kicker{color:#e68bc9;font-size:10px;font-weight:800;letter-spacing:4px}
+.intro-content h1{font-size:clamp(35px,8vw,66px);line-height:1.04;letter-spacing:-2px;margin:18px 0 12px}
+.intro-content h1 span{color:#ff79d9;text-shadow:0 0 28px #ff3eb544}
+.intro-content p{color:#c9aec5;font-size:14px;line-height:1.8;margin:0 auto 30px;max-width:420px}
+.enter-button{min-height:50px;padding:0 25px;border:1px solid #ff79d9;border-radius:5px;background:linear-gradient(100deg,#ff48bb,#b84cff);color:#160a17;font-weight:900;letter-spacing:1px;box-shadow:0 8px 35px #d52b9c33;transition:transform .2s,filter .2s}
+.enter-button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.intro-foot{display:block;margin-top:28px;color:#8f718a;font-size:9px;letter-spacing:2px}
+main{animation:dashboard-in .6s ease both}
+@keyframes intro-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes dashboard-in{from{opacity:.65;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+@media(max-width:480px){.intro-mark{width:70px;height:70px;font-size:32px}.intro-kicker{letter-spacing:2.5px}.intro-content p{font-size:13px}}
 </style>
 </head>
-<body><main>
+<body>
+<div class="intro-screen" id="intro-screen" role="dialog" aria-modal="true" aria-labelledby="intro-title"><div class="intro-grid" aria-hidden="true"></div><div class="intro-content"><div class="intro-mark" aria-hidden="true">X</div><div class="intro-kicker">ENZO ENGINE X / PRIVATE CONTROL</div><h1 id="intro-title">WELCOME<br><span>BACK, ADMIN.</span></h1><p>Your command center is ready. Manage your products, inventory and orders in one place.</p><button class="enter-button" id="enter-dashboard" type="button">ENTER CONTROL CENTER&nbsp; ↗</button><small class="intro-foot">SECURE ADMIN ENVIRONMENT · ENZO ENGINE X</small></div></div>
+<main>
 <div class="brand">ENZO ENGINE</div><h1>Admin Dashboard</h1>
 <section class="panel"><h2>Add product</h2>
 <form id="add">
@@ -35,6 +56,8 @@ button.delete{background:#42223b;color:#ffb8e9;padding:8px 12px}
 <section class="panel"><h2>Products</h2><div id="products" class="muted">Loading products…</div></section>
 </main>
 <script>
+const intro=document.querySelector("#intro-screen"),enterButton=document.querySelector("#enter-dashboard");
+enterButton.addEventListener("click",()=>{intro.classList.add("is-hidden");document.querySelector("main").setAttribute("tabindex","-1");document.querySelector("main").focus({preventScroll:true});});
 const list=document.querySelector("#products"),orders=document.querySelector("#orders"),status=document.querySelector("#status");
 async function api(path,options={}){const r=await fetch(path,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||(r.status===401?"Access login required or admin email not configured.":"Request failed ("+r.status+")"));return data}
 async function load(){try{const data=await api("/api/products");list.replaceChildren();if(!data.products.length){list.textContent="No products yet.";return}
