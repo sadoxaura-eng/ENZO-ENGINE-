@@ -17,6 +17,24 @@ function applyEnzoManagedSettings(){
  let theme=document.querySelector("#ee-admin-theme");if(!theme){theme=document.createElement("style");theme.id="ee-admin-theme";document.head.append(theme);}
  const accent=s.accent_color&&/^#[0-9a-f]{6}$/i.test(s.accent_color)?s.accent_color:"#d946ef";theme.textContent=".ee-admin-announcement{background:"+accent+"!important}.hero .cta,.topbar .account{border-color:"+accent+"!important}.hero .eyebrow,.store .section-head .eyebrow{color:"+accent+"!important}";
  if(Object.prototype.hasOwnProperty.call(s,"announcement")){let bar=document.querySelector(".ee-admin-announcement");if(s.announcement){if(!bar){bar=document.createElement("div");bar.className="ee-admin-announcement";document.querySelector(".topbar")?.after(bar);}if(bar){bar.textContent=String(s.announcement);bar.style.cssText="padding:10px 16px;text-align:center;font-weight:700;background:var(--ee-admin-accent,#d946ef);color:#fff";}}else if(bar)bar.remove();}
+
+ // Admin-managed custom sections are rendered with textContent to keep content safe.
+ let custom=s.custom_sections;if(typeof custom==="string"){try{custom=JSON.parse(custom)}catch{custom=[]}}
+ const main=document.querySelector("main");
+ if(main&&Array.isArray(custom)){
+   main.querySelectorAll("[data-enzo-custom-section]").forEach(el=>el.remove());
+   for(const item of custom){if(!item||item.active===false||!item.title||!item.text)continue;
+     const section=document.createElement("section");section.className="ee-custom-section";section.dataset.enzoCustomSection=item.id||"custom";
+     section.style.cssText="margin:28px auto;padding:clamp(22px,4vw,42px);max-width:1100px;border:1px solid #ffffff22;border-radius:22px;background:linear-gradient(145deg,#151827dd,#0c1020dd);color:inherit;overflow:hidden";
+     const heading=document.createElement("h2");heading.textContent=String(item.title).slice(0,120);heading.style.cssText="font-size:clamp(22px,4vw,34px);margin:0 0 14px";
+     const paragraph=document.createElement("p");paragraph.textContent=String(item.text).slice(0,1500);paragraph.style.cssText="line-height:1.8;white-space:pre-wrap;opacity:.86;margin:0";
+     section.append(heading);
+     if(typeof item.image==="string"&&/^https?:\\/\\//i.test(item.image)){const img=document.createElement("img");img.src=item.image;img.alt=String(item.title).slice(0,120);img.loading="lazy";img.style.cssText="display:block;width:100%;max-height:360px;object-fit:cover;border-radius:16px;margin:16px 0";section.append(img)}
+     section.append(paragraph);
+     if(typeof item.button==="string"&&item.button.trim()&&typeof item.link==="string"&&/^https?:\\/\\//i.test(item.link)){const link=document.createElement("a");link.href=item.link;link.target="_blank";link.rel="noopener noreferrer";link.textContent=item.button.slice(0,60);link.style.cssText="display:inline-flex;margin-top:18px;padding:11px 18px;border-radius:10px;background:var(--ee-admin-accent,#d946ef);color:white;text-decoration:none;font-weight:700";section.append(link)}
+     main.append(section);
+   }
+ }
  const channel=document.querySelector(".social-channel"),profile=document.querySelector(".social-profile");
  for(const [el,value] of [[channel,s.telegram_channel_url],[profile,s.telegram_profile_url]])if(el&&value){try{const u=new URL(value);if(["https:","http:"].includes(u.protocol))el.href=u.href;}catch{}}
  let overrides=s.language_overrides;if(typeof overrides==="string"){try{overrides=JSON.parse(overrides);}catch{overrides={};}}
