@@ -1,5 +1,31 @@
-// ENZO ENGINE X intro: fast loading and automatic entry.
-(()=>{const screen=document.querySelector("#ee-intro"),button=document.querySelector("#ee-enter"),fill=document.querySelector("#ee-progress-fill"),number=document.querySelector("#ee-progress-number"),status=document.querySelector("#ee-loading-status");if(!screen)return;const start=performance.now(),duration=2800;const tick=now=>{if(!screen.isConnected)return;const p=Math.min(100,Math.floor(((now-start)/duration)*100));if(fill)fill.style.width=p+"%";if(number)number.textContent=p;if(status)status.textContent=p<28?"SUMMONING THE ENZO GUARDIAN...":p<62?"CHARGING ANIME CORE...":p<92?"SYNCHRONIZING MARKETPLACE...":"WELCOME TO ENZO ENGINE X";if(p<100)requestAnimationFrame(tick);else window.setTimeout(finish,320);};requestAnimationFrame(tick);const finish=()=>{if(screen.classList.contains("is-leaving"))return;screen.classList.add("is-leaving");document.body.classList.remove("ee-intro-active");document.querySelector("main")?.classList.add("ee-main-reveal");window.setTimeout(()=>screen.remove(),900);};})();
+// ENZO ENGINE X intro: guaranteed exit even if animation frames are throttled.
+(()=>{
+ const screen=document.querySelector("#ee-intro");
+ if(!screen)return;
+ const fill=document.querySelector("#ee-progress-fill");
+ const number=document.querySelector("#ee-progress-number");
+ const status=document.querySelector("#ee-loading-status");
+ let started=Date.now(),finished=false;
+ const finish=()=>{
+  if(finished)return;
+  finished=true;
+  screen.classList.add("is-leaving");
+  document.body.classList.remove("ee-intro-active");
+  document.querySelector("main")?.classList.add("ee-main-reveal");
+  window.setTimeout(()=>screen.remove(),950);
+ };
+ const update=()=>{
+  if(finished||!screen.isConnected)return;
+  const p=Math.min(100,Math.floor((Date.now()-started)/30));
+  if(fill)fill.style.width=p+"%";
+  if(number)number.textContent=String(p);
+  if(status)status.textContent=p<28?"SUMMONING THE ENZO GUARDIAN...":p<62?"CHARGING ANIME CORE...":p<92?"SYNCHRONIZING MARKETPLACE...":"WELCOME TO ENZO ENGINE X";
+  if(p>=100)finish();
+ };
+ const progressTimer=window.setInterval(update,60);
+ window.setTimeout(()=>{window.clearInterval(progressTimer);finish();},3400);
+ update();
+})();
 const grid=document.querySelector("#products");
 const statusEl=document.querySelector("#api-status");
 const languageSelect=document.querySelector("#language");
