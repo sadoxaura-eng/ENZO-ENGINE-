@@ -649,3 +649,14 @@ footer{border-color:#ff75bd22;background:#100710}
 .ee-cart-message{color:#c7f8df;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
 .ee-cart-message ul{padding-left:20px}
 @media(max-width:700px){.ee-cart-trigger{padding:9px 10px;font-size:11px}.ee-cart-drawer{padding:18px}}
+
+/* ENZO ENGINE X — continuously rotating neon spheres */
+.ee-orb-field{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.ee-orb{position:absolute;display:block;width:clamp(34px,5vw,76px);aspect-ratio:1;border-radius:50%;border:1px solid #f0c8ff99;background:radial-gradient(circle at 30% 25%,#fff 0 2%,#ffd9ff 4%,#e879f9 13%,#8b5cf6 38%,#34205f 67%,#0c0b19 78%);box-shadow:inset -12px -13px 22px #080612aa,inset 7px 7px 16px #fff7,0 0 25px #d946ef88,0 0 60px #8b5cf644;animation:ee-orb-spin 5s linear infinite,ee-orb-drift 7s ease-in-out infinite}
+.ee-orb:after,.hero-orb:after{content:"";position:absolute;inset:12% 20%;border:1px solid #ffffff66;border-radius:50%;transform:rotate(-32deg) scaleY(.42);box-shadow:0 0 12px #fff5}
+.ee-orb.orb-a{left:8%;top:23%;animation-duration:6s,8s}.ee-orb.orb-b{right:10%;top:18%;width:clamp(28px,4vw,58px);animation-duration:4.5s,6.5s;animation-delay:-2s,-1s}.ee-orb.orb-c{left:18%;bottom:13%;width:clamp(22px,3vw,43px);animation-duration:7s,9s;animation-delay:-3s,-2s}.ee-orb.orb-d{right:20%;bottom:12%;width:clamp(18px,2.4vw,34px);animation-duration:5.5s,7.5s;animation-delay:-1s,-4s}
+.hero-orbs{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}.hero-orb{position:absolute;display:block;width:clamp(38px,5vw,70px);aspect-ratio:1;border-radius:50%;border:1px solid #d9c4ff99;background:radial-gradient(circle at 30% 25%,#fff 0 2%,#e8ddff 5%,#a78bfa 16%,#6551c9 43%,#21183f 73%,#090910 80%);box-shadow:inset -12px -13px 20px #080612aa,inset 7px 7px 15px #fff8,0 0 28px #a78bfa99,0 0 65px #8b5cf644;animation:ee-orb-spin 5s linear infinite,ee-orb-drift 8s ease-in-out infinite}.hero-orb-a{right:12%;top:18%}.hero-orb-b{right:38%;bottom:16%;width:42px;animation-duration:7s,9s;animation-delay:-2s,-3s}.hero-orb-c{right:7%;bottom:27%;width:28px;animation-duration:4s,6s;animation-delay:-1s,-2s}
+@keyframes ee-orb-spin{to{transform:rotate(360deg)}}
+@keyframes ee-orb-drift{0%,100%{translate:0 0}50%{translate:0 -24px}}
+@media(max-width:640px){.ee-orb.orb-a{left:3%;top:16%}.ee-orb.orb-b{right:4%;top:12%}.ee-orb.orb-c{left:8%;bottom:10%}.ee-orb.orb-d{right:8%;bottom:9%}.hero-orb-a{right:5%;top:12%}.hero-orb-b{right:28%;bottom:8%}.hero-orb-c{right:4%;bottom:30%}}
+@media(prefers-reduced-motion:reduce){.ee-orb,.hero-orb{animation:none}}
