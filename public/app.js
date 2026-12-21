@@ -80,6 +80,8 @@ function setLanguage(lang){
  const t={...translations.en,...(translations[lang]||{})};
  document.documentElement.lang=lang;
  document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ const dropNavLabels={en:"ENZO DROP",ar:"إصدارات ENZO",fr:"ENZO DROP",es:"ENZO DROP",hi:"ENZO DROP",tr:"ENZO DROP",zh:"ENZO 限时发布",pt:"ENZO DROP",id:"ENZO DROP",ru:"ENZO DROP"};
+ const dropNav=document.querySelector('a[href="#enzo-drop"]');if(dropNav)dropNav.textContent=dropNavLabels[lang]||dropNavLabels.en;
  document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(t[key])el.innerHTML=t[key];});
  const track= document.querySelector("#track-form"); if(track){track.elements.reference.placeholder=lang==="ar"?"رقم الطلب (EE-XXXXXXXX)":lang==="fr"?"Référence de commande (EE-XXXXXXXX)":lang==="es"?"Referencia del pedido (EE-XXXXXXXX)":lang==="hi"?"ऑर्डर रेफ़रेंस (EE-XXXXXXXX)":lang==="tr"?"Sipariş referansı (EE-XXXXXXXX)":lang==="zh"?"订单编号 (EE-XXXXXXXX)":lang==="pt"?"Referência do pedido (EE-XXXXXXXX)":lang==="id"?"Referensi pesanan (EE-XXXXXXXX)":lang==="ru"?"Номер заказа (EE-XXXXXXXX)":"Order reference (EE-XXXXXXXX)";track.elements.email.placeholder=lang==="ar"?"البريد الإلكتروني":lang==="fr"?"Adresse e-mail":lang==="es"?"Correo electrónico":lang==="hi"?"ईमेल पता":lang==="tr"?"E-posta adresi":lang==="zh"?"电子邮箱":lang==="pt"?"Endereço de e-mail":lang==="id"?"Alamat email":lang==="ru"?"Электронная почта":"Email address";}
  try{localStorage.setItem("enzo-language",lang);}catch{}
@@ -127,11 +129,11 @@ const dropCopy={
  ru:{eyebrow:"ОГРАНИЧЕННЫЕ ЦИФРОВЫЕ РЕЛИЗЫ",title:"ENZO DROP",intro:"Откройте новинки до окончания обратного отсчёта.",live:"ОСТАЛОСЬ",ended:"РЕЛИЗ ЗАВЕРШЁН",released:"Опубликовано",expires:"Завершится",demo:"ДЕМО • НЕ ПРОДАЁТСЯ",day:"д",hour:"ч",minute:"м",second:"с",endedAt:"Завершено",soon:"Скоро завершится"}
 };
 const dropSamples=[
- {name:"NOVA AIM PRO — X EDITION",category:"GAMING TOOLS",art:"aim",mark:"N",tone:"violet",released:-0.15,expires:2},
- {name:"NEON BOOST KIT — LIMITED",category:"PERFORMANCE",art:"boost",mark:"↗",tone:"cyan",released:-1.2,expires:3},
- {name:"VOID ICON PACK — VOL. 01",category:"DIGITAL ASSETS",art:"icons",mark:"✧",tone:"pink",released:-5,expires:-3},
- {name:"CYBER UI KIT — CLASSIC",category:"DESIGN",art:"ui",mark:"▣",tone:"blue",released:-8,expires:-2}
-].map(p=>({...p,start:Date.now()+p.released*86400000,end:Date.now()+p.expires*86400000}));
+ {name:"NOVA AIM PRO — X EDITION",category:"GAMING TOOLS",art:"aim",mark:"N",tone:"violet",start:"2026-12-21T09:00:00Z",end:"2026-12-23T09:00:00Z"},
+ {name:"NEON BOOST KIT — LIMITED",category:"PERFORMANCE",art:"boost",mark:"↗",tone:"cyan",start:"2026-12-20T10:00:00Z",end:"2026-12-23T10:00:00Z"},
+ {name:"VOID ICON PACK — VOL. 01",category:"DIGITAL ASSETS",art:"icons",mark:"✧",tone:"pink",start:"2026-12-16T10:00:00Z",end:"2026-12-18T10:00:00Z"},
+ {name:"CYBER UI KIT — CLASSIC",category:"DESIGN",art:"ui",mark:"▣",tone:"blue",start:"2026-12-13T10:00:00Z",end:"2026-12-19T10:00:00Z"}
+].map(p=>({...p,start:Date.parse(p.start),end:Date.parse(p.end)}));
 let dropClock=null;
 function renderDropSection(){
  const lang=languageSelect?.value||"en",t=dropCopy[lang]||dropCopy.en;
