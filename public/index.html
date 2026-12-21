@@ -40,5 +40,39 @@
     <section id="support" class="support"><div><div class="eyebrow" data-i18n="help">CONNECT WITH ENZO</div><h2 data-i18n="helpTitle">Stay connected.</h2><p class="support-caption">Official ENZO ENGINE X links</p></div><div class="social-links"><a class="social-link social-channel" href="https://t.me/enzoengine" target="_blank" rel="noopener noreferrer" aria-label="ENZO ENGINE Telegram channel"><span class="social-icon">✈</span><span><small>OFFICIAL TELEGRAM CHANNEL</small><strong>ENZO ENGINE</strong></span><i>↗</i></a><a class="social-link social-profile" href="https://t.me/enzosaad" target="_blank" rel="noopener noreferrer" aria-label="ENZO SAAD Telegram account"><span class="social-icon">＠</span><span><small>PERSONAL TELEGRAM ACCOUNT</small><strong>ENZO SAAD</strong></span><i>↗</i></a></div></section>
   </main>
   <footer><span class="brand"><span>ENZO</span> ENGINE <b>X</b></span><small>© 2026 ENZO ENGINE X. All rights reserved.</small></footer>
+  <script>
+  // Independent intro controller: the storefront must remain reachable even if another script or API fails.
+  (() => {
+    const intro = document.getElementById("ee-intro");
+    const number = document.getElementById("ee-progress-number");
+    const fill = document.getElementById("ee-progress-fill");
+    const status = document.getElementById("ee-loading-status");
+    if (!intro) { document.body.classList.remove("ee-intro-active"); return; }
+    let progress = 0;
+    const messages = ["PREPARING YOUR EXPERIENCE...", "LOADING THE STORE...", "ALMOST READY..."];
+    const update = () => {
+      progress = Math.min(100, progress + 5);
+      if (number) number.textContent = String(progress);
+      if (fill) fill.style.width = progress + "%";
+      if (status) status.textContent = messages[Math.min(2, Math.floor(progress / 40))];
+      if (progress >= 100) {
+        window.setTimeout(() => {
+          intro.classList.add("is-leaving");
+          document.body.classList.remove("ee-intro-active");
+          window.setTimeout(() => { intro.hidden = true; }, 900);
+        }, 220);
+        return;
+      }
+      window.setTimeout(update, 65);
+    };
+    window.setTimeout(update, 80);
+    // Last-resort escape hatch in case a device throttles timers.
+    window.setTimeout(() => {
+      intro.classList.add("is-leaving");
+      document.body.classList.remove("ee-intro-active");
+      window.setTimeout(() => { intro.hidden = true; }, 900);
+    }, 5000);
+  })();
+  </script>
 </body>
 </html>
