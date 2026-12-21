@@ -218,6 +218,14 @@ export default {
       } catch { return json({drops:[]}); }
     }
 
+    if (url.pathname === "/api/site-settings" && request.method === "GET") {
+      try {
+        const {results}=await env.DB.prepare("SELECT setting_key,setting_value FROM site_settings").all();
+        const settings={}; for (const row of (results||[])) { try { settings[row.setting_key]=JSON.parse(row.setting_value); } catch { settings[row.setting_key]=row.setting_value; } }
+        return json({settings});
+      } catch { return json({settings:{}}); }
+    }
+
     if (url.pathname === "/api/products" && request.method === "GET") {
       const { results } = await env.DB.prepare(
         "SELECT id,name,description,price_cents,category,image_key,stock,stock_unlimited,release_at,expires_at FROM products WHERE active=1 AND (release_at IS NULL OR julianday(release_at)<=julianday('now')) AND (expires_at IS NULL OR julianday(expires_at)>julianday('now')) ORDER BY created_at DESC"
@@ -318,6 +326,22 @@ export default {
       if (url.pathname.startsWith("/api/admin/drops/") && request.method === "DELETE") {
         const id=decodeURIComponent(url.pathname.slice("/api/admin/drops/".length));
         await env.DB.prepare("UPDATE enzo_drops SET active=0,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(id).run();
+        return json({ok:true});
+      }
+
+      if (url.pathname === "/api/admin/settings" && request.method === "GET") {
+        const {results}=await env.DB.prepare("SELECT setting_key,setting_value FROM site_settings ORDER BY setting_key").all();
+        const settings={}; for (const row of (results||[])) { try { settings[row.setting_key]=JSON.parse(row.setting_value); } catch { settings[row.setting_key]=row.setting_value; } }
+        return json({settings});
+      }
+      if (url.pathname === "/api/admin/settings" && request.method === "PUT") {
+        const body=await request.json().catch(()=>null);
+        if(!body || typeof body!=="object" || Array.isArray(body)) return json({error:"Invalid settings."},400);
+        const allowed=["hero_title","hero_subtitle","hero_image","announcement","accent_color","background_color","support_text"];
+        for(const key of allowed) if(Object.prototype.hasOwnProperty.call(body,key)) {
+          const value=String(body[key]??"").slice(0,2000);
+          await env.DB.prepare("INSERT INTO site_settings (setting_key,setting_value,updated_at) VALUES (?,?,CURRENT_TIMESTAMP) ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_at=CURRENT_TIMESTAMP").bind(key,JSON.stringify(value)).run();
+        }
         return json({ok:true});
       }
 
