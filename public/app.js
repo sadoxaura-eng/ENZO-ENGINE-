@@ -62,7 +62,7 @@ grid.addEventListener("click",e=>{
  const product=productsCache.find(p=>p.id===button.dataset.productId);if(product)renderOrderForm(product);
 });
 let saved="en";try{saved=localStorage.getItem("enzo-language")||"en";}catch{}
-if(languageSelect){languageSelect.value=translations[saved]?saved:"en";languageSelect.addEventListener("change",()=>setLanguage(languageSelect.value));}
+if(languageSelect){languageSelect.value=translations[saved]?saved:"en";languageSelect.addEventListener("change",()=>{setLanguage(languageSelect.value);fetch("/api/auth/account",{method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({preferred_language:languageSelect.value})}).catch(()=>{});});}
 setLanguage(languageSelect?.value||"en");
 fetch("/api/auth/account",{credentials:"same-origin",cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{const preferred=d?.user?.preferred_language;if(preferred&&translations[preferred]&&languageSelect){languageSelect.value=preferred;setLanguage(preferred);}}).catch(()=>{});
 
