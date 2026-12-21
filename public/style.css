@@ -850,3 +850,22 @@ body:after{
 @media(prefers-reduced-motion:reduce){
  .ee-global-orb,.ee-orb,.hero-orb{animation:ee-crystal-light 5.8s ease-in-out infinite alternate!important}
 }
+
+
+/* ENZO ENGINE X — compact discovery tools */
+.ee-discovery{display:flex;gap:10px;max-width:760px;margin:-12px 0 24px}
+.ee-search-wrap{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:0 15px;border:1px solid #ffffff20;border-radius:11px;background:#10121d;color:#aeb4c7}
+.ee-search-wrap>span{font-size:24px;color:#79cfff}
+.ee-search-wrap input{width:100%;min-width:0;padding:14px 0;border:0;outline:0;background:transparent;color:#f5f6ff;font-size:13px}
+.ee-fav-filter{padding:0 16px;border:1px solid #299fff66;border-radius:11px;background:#087cff18;color:#bfeaff;font-size:12px;font-weight:800;cursor:pointer}
+.ee-fav-filter.active{background:#087cff;color:white}
+.product{position:relative}
+.ee-fav-button{position:absolute;z-index:2;top:14px;right:14px;width:36px;height:36px;padding:0;border:1px solid #299fff66;border-radius:10px;background:#091425;color:#a9dfff;font-size:21px;line-height:1;cursor:pointer}
+.ee-fav-button.is-active{color:#ff8dc8;border-color:#ff8dc877;background:#ff8dc817}
+.ee-search-empty{grid-column:1/-1;padding:30px;border:1px dashed #ffffff25;border-radius:14px;color:#aeb4c7;text-align:center}
+.ee-toast{position:fixed;z-index:1200;left:50%;bottom:24px;max-width:calc(100vw - 32px);padding:12px 18px;border:1px solid #299fff88;border-radius:12px;background:#08182a;color:#d9f3ff;font-size:13px;font-weight:700;box-shadow:0 8px 28px #0008;opacity:0;transform:translate(-50%,12px);pointer-events:none;transition:opacity .18s,transform .18s}
+.ee-toast.is-visible{opacity:1;transform:translate(-50%,0)}
+.ee-support-float{position:fixed;z-index:40;right:18px;bottom:20px;display:flex;align-items:center;gap:9px;padding:12px 15px;border:1px solid #299fff88;border-radius:30px;background:#07182beF;color:#d9f3ff;font-size:12px;font-weight:800;box-shadow:0 5px 22px #087cff25}
+.ee-support-float>span:first-child{font-size:17px;color:#63caff}
+[dir=rtl] .ee-fav-button{right:auto;left:14px}
+@media(max-width:600px){.ee-discovery{gap:7px}.ee-fav-filter{padding:0 10px;font-size:11px}.ee-support-float{right:12px;bottom:14px;padding:10px 12px}.ee-toast{bottom:72px}}
