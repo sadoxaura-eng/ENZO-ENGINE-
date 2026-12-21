@@ -7,7 +7,7 @@
   if(settings.hero_subtitle){const p=document.querySelector(".hero .hero-intro,.hero .intro,.hero p");if(p)p.textContent=settings.hero_subtitle;}
   if(settings.hero_image){document.querySelectorAll(".hero-art,.ee-intro-art").forEach(img=>img.src=settings.hero_image);}
   if(settings.accent_color)document.documentElement.style.setProperty("--ee-admin-accent",settings.accent_color);
-  if(settings.background_color)document.documentElement.style.setProperty("--ee-admin-background",settings.background_color);
+  if(settings.background_color){document.documentElement.style.setProperty("--ee-admin-background",settings.background_color);document.body.style.backgroundColor=settings.background_color;}\n  if(settings.accent_color){let theme=document.querySelector("#ee-admin-theme");if(!theme){theme=document.createElement("style");theme.id="ee-admin-theme";document.head.append(theme);}theme.textContent=".ee-admin-announcement{background:"+settings.accent_color+"!important}.hero .cta,.topbar .account{border-color:"+settings.accent_color+"!important}.hero .eyebrow,.store .section-head .eyebrow{color:"+settings.accent_color+"!important}";}
   if(settings.announcement){let bar=document.querySelector(".ee-admin-announcement");if(!bar){bar=document.createElement("div");bar.className="ee-admin-announcement";document.querySelector(".topbar")?.after(bar);}if(bar){bar.textContent=settings.announcement;bar.style.cssText="padding:10px 16px;text-align:center;font-weight:700;background:var(--ee-admin-accent,#d946ef);color:#fff";}}
   if(settings.support_text){const p=document.querySelector(".support-caption");if(p)p.textContent=settings.support_text;}
  }catch{}
