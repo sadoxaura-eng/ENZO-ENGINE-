@@ -869,3 +869,40 @@ body:after{
 .ee-support-float>span:first-child{font-size:17px;color:#63caff}
 [dir=rtl] .ee-fav-button{right:auto;left:14px}
 @media(max-width:600px){.ee-discovery{gap:7px}.ee-fav-filter{padding:0 10px;font-size:11px}.ee-support-float{right:12px;bottom:14px;padding:10px 12px}.ee-toast{bottom:72px}}
+
+
+/* Product cards alignment repair — consistent grid, image panels and RTL-safe text */
+.products{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:stretch;gap:18px}
+.products>.product{box-sizing:border-box;width:100%;min-width:0;min-height:100%;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;padding:22px}
+.products>.product h3{width:100%;overflow-wrap:anywhere;line-height:1.25}
+.products>.product p{width:100%;overflow-wrap:anywhere;line-height:1.65}
+.products>.product .price{margin-top:auto;padding-top:8px}
+.products>.product .stock-note{align-self:flex-start}
+.products>.product .add-cart-button,.products>.product .order-button{flex:0 0 auto;width:100%;min-height:44px;margin-top:10px;white-space:normal;overflow-wrap:anywhere}
+.products>.demo-product{padding:0 0 20px;align-items:stretch}
+.demo-product .demo-art{width:100%;min-height:clamp(175px,22vw,225px);flex:0 0 auto;margin:0 0 17px}
+.demo-product .demo-product-meta,.demo-product .demo-product-heading,.demo-product>p,.demo-product .demo-preview-price{box-sizing:border-box;width:auto;max-width:100%;margin-left:18px;margin-right:18px}
+.demo-product .demo-product-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.demo-product .demo-pill{max-width:100%;white-space:normal;line-height:1.4;letter-spacing:0}
+.demo-product .demo-product-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;margin-bottom:8px}
+.demo-product .demo-product-heading h3{min-width:0;flex:1 1 130px;margin:0;font-size:clamp(16px,2vw,19px);overflow-wrap:anywhere}
+.demo-product .demo-brand-tag{flex:0 1 auto;max-width:100%;font-size:9px;white-space:normal}
+.demo-product>p{min-height:0;flex:1 1 auto;margin-top:0;margin-bottom:12px;font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+.demo-product .demo-preview-price{margin-top:auto;padding-top:12px;letter-spacing:1px;gap:8px}
+[dir=rtl] .demo-product,[dir=rtl] .product{ text-align:right }
+[dir=rtl] .demo-product .demo-product-meta,[dir=rtl] .demo-product .demo-product-heading,[dir=rtl] .demo-product .demo-preview-price{direction:rtl}
+[dir=rtl] .demo-product .demo-art-code{direction:ltr;text-align:left}
+@media(max-width:600px){
+ .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .products>.product{padding:13px;border-radius:13px}
+ .products>.demo-product{padding:0 0 14px}
+ .demo-product .demo-art{min-height:150px}
+ .demo-product .demo-product-meta,.demo-product .demo-product-heading,.demo-product>p,.demo-product .demo-preview-price{margin-left:12px;margin-right:12px}
+ .demo-product .demo-pill{font-size:7px;padding:5px 6px}
+ .demo-product .demo-product-heading h3{font-size:14px}
+ .demo-product .demo-brand-tag{font-size:8px}
+ .demo-product>p{font-size:11px}
+ .products>.product h3{font-size:15px}
+ .products>.product p{font-size:11px}
+}
+@media(max-width:360px){.products{grid-template-columns:1fr}.demo-product .demo-art{min-height:190px}}
