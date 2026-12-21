@@ -285,6 +285,60 @@ export default {
     if (url.pathname.startsWith("/api/admin/")) {
       if (!(await requireAdmin(request, env))) return json({ error: "Unauthorized" }, 401);
 
+      if (url.pathname === "/api/admin/dashboard" && request.method === "GET") {
+        try {
+          const [p,o,u] = await Promise.all([
+            env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN active=1 THEN 1 ELSE 0 END) AS active FROM products").first(),
+            env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) AS pending, SUM(CASE WHEN status='completed' THEN price_cents ELSE 0 END) AS completed_value FROM orders").first(),
+            env.DB.prepare("SELECT COUNT(*) AS total FROM users").first()
+          ]);
+          return json({ products:p || {}, orders:o || {}, users:u || {} });
+        } catch { return json({ error:"Dashboard data unavailable. Check database migrations." },503); }
+      }
+
+      if (url.pathname === "/api/admin/products" && request.method === "GET") {
+        try {
+          const { results } = await env.DB.prepare("SELECT id,name,description,price_cents,category,image_key,stock,stock_unlimited,active,release_at,expires_at,created_at,updated_at FROM products ORDER BY created_at DESC").all();
+          return json({ products:results || [] });
+        } catch { return json({ error:"Product date fields are not installed. Apply the admin migration first." },503); }
+      }
+
+      if (url.pathname.startsWith("/api/admin/products/") && request.method === "PATCH") {
+        const id = decodeURIComponent(url.pathname.slice("/api/admin/products/".length));
+        const body = await request.json().catch(() => null);
+        if (!id || id.includes("/") || !body || typeof body !== "object") return json({error:"Invalid product update."},400);
+        const current = await env.DB.prepare("SELECT id FROM products WHERE id=?").bind(id).first();
+        if (!current) return json({error:"Product not found."},404);
+        const allowed = ["name","description","price_cents","category","image_key","stock","stock_unlimited","active","release_at","expires_at"];
+        const fields = allowed.filter(k => Object.prototype.hasOwnProperty.call(body,k));
+        if (!fields.length) return json({error:"No editable fields supplied."},400);
+        if (body.name !== undefined && (typeof body.name !== "string" || !body.name.trim() || body.name.trim().length>120)) return json({error:"Invalid product name."},400);
+        if (body.price_cents !== undefined && (!Number.isInteger(body.price_cents) || body.price_cents<0)) return json({error:"Invalid price."},400);
+        if (body.stock !== undefined && (!Number.isInteger(body.stock) || body.stock<0)) return json({error:"Invalid stock."},400);
+        if (body.active !== undefined && ![0,1,true,false].includes(body.active)) return json({error:"Invalid visibility."},400);
+        if (body.stock_unlimited !== undefined && ![0,1,true,false].includes(body.stock_unlimited)) return json({error:"Invalid stock mode."},400);
+        for (const k of ["release_at","expires_at"]) if (body[k] !== undefined && body[k] !== null && (typeof body[k] !== "string" || (body[k] && Number.isNaN(Date.parse(body[k]))))) return json({error:"Invalid product date."},400);
+        const values = fields.map(k => {
+          const v=body[k];
+          if (k==="name") return v.trim().slice(0,120);
+          if (k==="description") return String(v||"").slice(0,3000);
+          if (k==="category") return String(v||"Digital").slice(0,80);
+          if (k==="image_key") return v===null ? null : String(v).slice(0,1000);
+          if (k==="active" || k==="stock_unlimited") return v ? 1 : 0;
+          return v;
+        });
+        const sql = "UPDATE products SET "+fields.map(k=>k+"=?").join(",")+",updated_at=CURRENT_TIMESTAMP WHERE id=?";
+        await env.DB.prepare(sql).bind(...values,id).run();
+        return json({ok:true});
+      }
+
+      if (url.pathname === "/api/admin/users" && request.method === "GET") {
+        try {
+          const {results}=await env.DB.prepare("SELECT id,email,name,avatar_url,preferred_language,created_at,updated_at FROM users ORDER BY created_at DESC LIMIT 200").all();
+          return json({users:results||[]});
+        } catch { return json({error:"Unable to load users."},503); }
+      }
+
       if (url.pathname === "/api/admin/products" && request.method === "POST") {
         const body = await request.json().catch(() => null);
         if (!body || typeof body.name !== "string" || !body.name.trim() ||
@@ -293,10 +347,11 @@ export default {
         }
         const id = crypto.randomUUID();
         await env.DB.prepare(
-          "INSERT INTO products (id,name,description,price_cents,category,stock,stock_unlimited) VALUES (?,?,?,?,?,?,?)"
+          "INSERT INTO products (id,name,description,price_cents,category,image_key,stock,stock_unlimited,active,release_at,expires_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)"
         ).bind(id, body.name.trim().slice(0,120), String(body.description || "").slice(0,3000),
-          body.price_cents, String(body.category || "Digital").slice(0,80),
-          Math.max(0, Math.floor(Number(body.stock) || 0)), body.stock_unlimited === false ? 0 : 1).run();
+          body.price_cents, String(body.category || "Digital").slice(0,80), body.image_key ? String(body.image_key).slice(0,1000) : null,
+          Math.max(0, Math.floor(Number(body.stock) || 0)), body.stock_unlimited === false ? 0 : 1,
+          body.active === false ? 0 : 1, body.release_at || null, body.expires_at || null).run();
         return json({ ok: true, id }, 201);
       }
 
