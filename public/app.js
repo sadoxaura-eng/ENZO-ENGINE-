@@ -50,15 +50,30 @@ function setLanguage(lang){
  loadProducts();
 }
 const money=cents=>new Intl.NumberFormat(languageSelect?.value==="fr"?"fr-FR":languageSelect?.value==="ar"?"ar-MA":"en-US",{style:"currency",currency:"USD"}).format((cents||0)/100);
+const demoProducts=[
+ {name:"NOVA AIM PRO",category:"GAMING TOOLS",description:"A futuristic gaming utility concept with a clean, competitive look.",art:"aim",mark:"N",tone:"violet",price:"SHOWCASE"},
+ {name:"NEON BOOST KIT",category:"PERFORMANCE",description:"A neon-styled collection of device and gaming optimization concepts.",art:"boost",mark:"↗",tone:"cyan",price:"SHOWCASE"},
+ {name:"VOID ICON PACK",category:"DIGITAL ASSETS",description:"A premium-inspired set of dark interface icons and visual elements.",art:"icons",mark:"✧",tone:"pink",price:"SHOWCASE"},
+ {name:"CYBER UI KIT",category:"DESIGN",description:"A futuristic interface concept for creators and digital builders.",art:"ui",mark:"▣",tone:"blue",price:"SHOWCASE"},
+ {name:"PULSE SOUND FX",category:"AUDIO",description:"A bold sound-effects concept made for gaming edits and creator projects.",art:"sound",mark:"♫",tone:"orange",price:"SHOWCASE"},
+ {name:"ORBIT GAME TOOLS",category:"GAMING",description:"A collection concept for a next-generation gaming setup.",art:"orbit",mark:"◎",tone:"green",price:"SHOWCASE"}
+];
+function renderDemoProducts(){
+ const lang=languageSelect?.value||"en";
+ const demoLabel=lang==="ar"?"عرض تجريبي • غير قابل للشراء":lang==="fr"?"APERÇU • NON DISPONIBLE À L’ACHAT":lang==="es"?"MUESTRA • NO DISPONIBLE PARA COMPRAR":lang==="hi"?"डेमो • बिक्री के लिए नहीं":lang==="tr"?"ÖNİZLEME • SATILIK DEĞİL":lang==="zh"?"演示 • 不可购买":lang==="pt"?"DEMO • NÃO ESTÁ À VENDA":lang==="id"?"DEMO • TIDAK DIJUAL":lang==="ru"?"ДЕМО • НЕ ПРОДАЁТСЯ":"DEMO • NOT FOR SALE";
+ const demoDesc=lang==="ar"?"منتج تجريبي للعرض فقط. لن يتم إنشاء أي طلب أو دفع.":lang==="fr"?"Produit fictif de démonstration. Aucun achat ni paiement.":lang==="es"?"Producto ficticio de muestra. No se aceptan compras ni pagos.":"Fictional showcase item. No purchase or payment is available.";
+ return demoProducts.map(p=>`<article class="product demo-product"><div class="demo-art demo-${p.tone}"><span class="demo-art-orbit"></span><span class="demo-art-mark">${p.mark}</span><span class="demo-art-word">ENZO <b>ENGINE X</b></span><span class="demo-art-code">/${p.art.toUpperCase()}_X</span></div><div class="demo-product-meta"><small>${p.category}</small><span class="demo-pill">${demoLabel}</span></div><h3>${p.name}</h3><p>${p.description} ${demoDesc}</p><div class="demo-preview-price">COMING SOON <span>✦</span></div></article>`).join("");
+}
 async function loadProducts(){
  const lang=languageSelect?.value||"en";const t={...translations.en,...(translations[lang]||{})};
  const base=window.ENZO_CONFIG?.API_BASE||"";
- if(!base||base.includes("REPLACE-WITH")){statusEl.textContent=t.connecting;grid.innerHTML='<div class="empty">'+t.error+'</div>';return;}
+ if(!base||base.includes("REPLACE-WITH")){productsCache=[];statusEl.textContent=lang==="ar"?"معاينة المتجر": "Store preview";grid.innerHTML=renderDemoProducts();return;}
  try{
   const response=await fetch(`${base}/api/products`);if(!response.ok)throw new Error("API unavailable");
-  const data=await response.json();productsCache=data.products||[];statusEl.textContent=t.online;
-  grid.innerHTML=productsCache.map(p=>`<article class="product"><small>${escapeHtml(p.category||t.category)}</small><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.description||t.defaultDescription)}</p><div class="price">${money(p.price_cents)}</div><div class="stock-note ${Number(p.stock_unlimited)===1?"stock-unlimited":Number(p.stock)>0?"stock-in":"stock-out"}">${Number(p.stock_unlimited)===1?t.unlimited:(Number(p.stock)>0?escapeHtml(t.stockAvailable)+escapeHtml(p.stock)+" "+escapeHtml(t.stockLeft):t.outOfStock)}</div><button class="order-button" data-product-id="${escapeHtml(p.id)}" ${Number(p.stock_unlimited)!==1&&Number(p.stock)<=0?"disabled":""}>${t.order}</button></article>`).join("")||'<div class="empty">'+t.empty+'</div>';
- }catch(e){statusEl.textContent=t.error;grid.innerHTML='<div class="empty">'+t.error+'</div>';}
+  const data=await response.json();productsCache=data.products||[];statusEl.textContent=productsCache.length?t.online:(lang==="ar"?"معاينة المتجر":"Store preview");
+  const liveCards=productsCache.map(p=>`<article class="product"><small>${escapeHtml(p.category||t.category)}</small><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.description||t.defaultDescription)}</p><div class="price">${money(p.price_cents)}</div><div class="stock-note ${Number(p.stock_unlimited)===1?"stock-unlimited":Number(p.stock)>0?"stock-in":"stock-out"}">${Number(p.stock_unlimited)===1?t.unlimited:(Number(p.stock)>0?escapeHtml(t.stockAvailable)+escapeHtml(p.stock)+" "+escapeHtml(t.stockLeft):t.outOfStock)}</div><button class="order-button" data-product-id="${escapeHtml(p.id)}" ${Number(p.stock_unlimited)!==1&&Number(p.stock)<=0?"disabled":""}>${t.order}</button></article>`).join("");
+  grid.innerHTML=liveCards+renderDemoProducts();
+ }catch(e){productsCache=[];statusEl.textContent=lang==="ar"?"معاينة المتجر":"Store preview";grid.innerHTML=renderDemoProducts();}
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function renderOrderForm(product){
