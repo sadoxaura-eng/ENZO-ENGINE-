@@ -247,7 +247,7 @@ updateCartBadge();
  const lang=()=>document.querySelector("#language")?.value||"en";
  const words={
   en:{search:"Search products…",all:"All products",saved:"Favourites",empty:"No matching products.",category:"Category",sort:"Sort",featured:"Featured",az:"Name: A–Z",za:"Name: Z–A",support:"Chat with ENZO",savedToast:"Added to favourites",removedToast:"Removed from favourites",cartToast:"Added to cart"},
-  ar:{search:"قلب على منتج…",all:"جميع المنتجات",saved:"المفضلة",empty:"ما لقينا حتى منتج.",category:"التصنيف",sort:"الترتيب",featured:"المميزة",az:"الاسم: أ–ي",za:"الاسم: ي–أ",support:"تواصل مع ENZO",savedToast:"تزاد للمفضلة",removedToast:"تحيد من المفضلة",cartToast:"تزاد للسلة"},
+  ar:{search:"ابحث عن منتج…",all:"جميع المنتجات",saved:"المفضلة",empty:"لم يتم العثور على منتجات مطابقة.",category:"الفئة",sort:"ترتيب حسب",featured:"الأبرز",az:"الاسم: أ–ي",za:"الاسم: ي–أ",support:"تواصل مع ENZO",savedToast:"أُضيف إلى المفضلة",removedToast:"أُزيل من المفضلة",cartToast:"أُضيف إلى السلة"},
   fr:{search:"Rechercher des produits…",all:"Tous les produits",saved:"Favoris",empty:"Aucun produit trouvé.",category:"Catégorie",sort:"Trier",featured:"En vedette",az:"Nom : A–Z",za:"Nom : Z–A",support:"Contacter ENZO",savedToast:"Ajouté aux favoris",removedToast:"Retiré des favoris",cartToast:"Ajouté au panier"}
  };
  const t=()=>({...words.en,...(words[lang()]||{})});
