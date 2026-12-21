@@ -595,3 +595,11 @@ footer{border-color:#ff75bd22;background:#100710}
 .demo-preview-price span{color:#e879f9;font-size:17px}
 @keyframes demo-orbit{to{transform:rotate(336deg) scaleX(1.25)}}
 @media(max-width:700px){.demo-art{min-height:225px}.demo-product p{min-height:0}}
+
+
+/* Brand label beside every fictional showcase product */
+.demo-product-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:0 22px;margin-top:15px}
+.demo-product-heading h3{margin:0;min-width:0}
+.demo-brand-tag{flex:0 0 auto;padding:7px 9px;border:1px solid #e879f977;border-radius:8px;background:linear-gradient(110deg,#e879f91c,#a78bfa1c);color:#ffd2fb;font-size:8px;font-weight:950;letter-spacing:.8px;white-space:nowrap;text-shadow:0 0 12px #e879f955;box-shadow:0 0 16px #e879f91a}
+.demo-brand-tag b{color:#ff8ce8}
+@media(max-width:390px){.demo-product-heading{align-items:flex-start;flex-direction:column}.demo-brand-tag{margin-top:8px}}
