@@ -1006,3 +1006,18 @@ body:after{
  .track-step-dot{width:26px;height:26px;font-size:10px}
  .track-meta{font-size:12px}
 }
+
+/* ENZO storefront discovery controls */
+.ee-discovery{display:grid;grid-template-columns:minmax(180px,1.5fr) minmax(120px,.8fr) minmax(120px,.8fr) auto;gap:10px;align-items:center;margin:-12px 0 22px}
+.ee-search-wrap{display:flex;align-items:center;gap:10px;min-width:0;padding:0 14px;border:1px solid #ffffff20;border-radius:11px;background:#10121d;color:#aeb4c7}
+.ee-search-wrap>span{font-size:22px;color:#a78bfa}
+.ee-search-wrap input{width:100%;min-width:0;padding:13px 0;border:0;outline:0;background:transparent;color:#f5f6ff;font-size:12px}
+.ee-discovery-select{width:100%;min-width:0;padding:13px 30px 13px 12px;border:1px solid #ffffff20;border-radius:11px;background:#10121d;color:#e7e9f5;font-size:11px;outline:0}
+.ee-discovery-select:focus,.ee-search-wrap:focus-within{border-color:#a78bfa;box-shadow:0 0 0 3px #a78bfa18}
+.ee-fav-filter{padding:12px 15px;border:1px solid #a78bfa66;border-radius:11px;background:#a78bfa12;color:#d9d0ff;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer}
+.ee-fav-filter.active{background:#a78bfa;color:#10111a}
+.ee-fav-button{position:absolute;z-index:2;top:13px;right:13px;width:36px;height:36px;border:1px solid #ffffff22;border-radius:50%;background:#090b14d9;color:#c8cadd;font-size:19px;cursor:pointer}
+.ee-fav-button.is-active{border-color:#ff86c8;color:#ff86c8;background:#ff86c81a}
+.product[hidden]{display:none!important}
+.ee-search-empty{grid-column:1/-1;padding:35px;text-align:center;border:1px dashed #ffffff25;border-radius:14px;color:#aeb4c7}
+@media(max-width:700px){.ee-discovery{grid-template-columns:1fr 1fr;gap:8px}.ee-search-wrap{grid-column:1/-1}.ee-fav-filter{grid-column:1/-1}.ee-discovery-select{font-size:10px;padding:12px 8px}}
