@@ -176,3 +176,63 @@ grid?.addEventListener("click",e=>{
  saveCart();const original=button.textContent;button.textContent=currentTexts().addedToCart||"Added ✓";window.setTimeout(()=>{if(button.isConnected)button.textContent=original;},1100);
 });
 updateCartBadge();
+
+
+// ENZO ENGINE X — lightweight storefront search, favourites, support and feedback.
+(()=>{
+ const grid=document.querySelector("#products");
+ if(!grid)return;
+ const lang=()=>document.querySelector("#language")?.value||"en";
+ const words={
+  en:{search:"Search products…",all:"All products",saved:"Favourites",empty:"No matching products.",support:"Chat with ENZO",savedToast:"Added to favourites",removedToast:"Removed from favourites",cartToast:"Added to cart"},
+  ar:{search:"قلب على منتج…",all:"جميع المنتجات",saved:"المفضلة",empty:"ما لقينا حتى منتج.",support:"تواصل مع ENZO",savedToast:"تزاد للمفضلة",removedToast:"تحيد من المفضلة",cartToast:"تزاد للسلة"},
+  fr:{search:"Rechercher des produits…",all:"Tous les produits",saved:"Favoris",empty:"Aucun produit trouvé.",support:"Contacter ENZO",savedToast:"Ajouté aux favoris",removedToast:"Retiré des favoris",cartToast:"Ajouté au panier"}
+ };
+ const t=()=>({...words.en,...(words[lang()]||{})});
+ let favourites=[];try{favourites=JSON.parse(localStorage.getItem("ee-favourites-v1")||"[]");if(!Array.isArray(favourites))favourites=[];}catch{}
+ let onlySaved=false,query="";
+ const toolbar=document.createElement("div");
+ toolbar.className="ee-discovery";
+ toolbar.innerHTML='<label class="ee-search-wrap"><span aria-hidden="true">⌕</span><input id="ee-product-search" type="search" autocomplete="off"></label><button type="button" class="ee-fav-filter" id="ee-fav-filter">♡ <span></span></button>';
+ grid.parentNode.insertBefore(toolbar,grid);
+ const search=toolbar.querySelector("input"),filter=toolbar.querySelector("button");
+ const toast=document.createElement("div");toast.className="ee-toast";toast.setAttribute("role","status");toast.setAttribute("aria-live","polite");document.body.append(toast);
+ let toastTimer;
+ function notify(message){toast.textContent=message;toast.classList.add("is-visible");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("is-visible"),1900);}
+ function paintControls(){search.placeholder=t().search;filter.querySelector("span").textContent=onlySaved?t().all:t().saved;filter.classList.toggle("active",onlySaved);}
+ function decorate(){
+  grid.querySelectorAll(".product").forEach(card=>{
+   const title=card.querySelector("h3")?.textContent?.trim();if(!title)return;
+   const id=card.dataset.eeFavId||(card.dataset.eeFavId=card.querySelector("[data-product-id]")?.dataset.productId||"demo:"+title);
+   let button=card.querySelector(".ee-fav-button");
+   if(!button){button=document.createElement("button");button.type="button";button.className="ee-fav-button";button.setAttribute("aria-label","Toggle favourite");card.prepend(button);}
+   const active=favourites.includes(String(id));button.textContent=active?"♥":"♡";button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));
+   card.hidden=(onlySaved&&!active)||(query&&!card.textContent.toLowerCase().includes(query));
+  });
+  let empty=grid.querySelector(".ee-search-empty");
+  const visible=[...grid.querySelectorAll(".product")].some(card=>!card.hidden);
+  if(!visible){if(!empty){empty=document.createElement("div");empty.className="ee-search-empty";grid.append(empty);}empty.textContent=t().empty;}else empty?.remove();
+  paintControls();
+ }
+ search.addEventListener("input",()=>{query=search.value.trim().toLowerCase();decorate();});
+ filter.addEventListener("click",()=>{onlySaved=!onlySaved;decorate();});
+ grid.addEventListener("click",e=>{
+  const button=e.target.closest(".ee-fav-button");if(!button)return;
+  const card=button.closest(".product"),id=String(card?.dataset.eeFavId||"");if(!id)return;
+  if(favourites.includes(id)){favourites=favourites.filter(x=>x!==id);notify(t().removedToast);}
+  else{favourites.push(id);notify(t().savedToast);}
+  try{localStorage.setItem("ee-favourites-v1",JSON.stringify(favourites));}catch{}
+  decorate();
+ });
+ const observer=new MutationObserver(()=>decorate());observer.observe(grid,{childList:true,subtree:true});
+ decorate();
+ const support=document.createElement("a");support.className="ee-support-float";support.href="https://t.me/enzosaad";support.target="_blank";support.rel="noopener noreferrer";support.innerHTML='<span aria-hidden="true">✈</span><span></span>';support.setAttribute("aria-label","Contact ENZO on Telegram");document.body.append(support);
+ function updateSupport(){support.querySelector("span:last-child").textContent=t().support;paintControls();}
+ document.querySelector("#language")?.addEventListener("change",updateSupport);updateSupport();
+ document.addEventListener("click",e=>{if(e.target.closest("[data-add-cart]"))notify(t().cartToast);});
+ const successObserver=new MutationObserver(()=>{
+  if(document.querySelector("#order-panel .order-success"))notify(lang()==="ar"?"توصلنا بطلبك بنجاح":lang()==="fr"?"Demande envoyée":"Order request received");
+  const msg=document.querySelector("#ee-cart-message");if(msg?.textContent?.includes(t().cartDone))notify(lang()==="ar"?"تم إرسال طلباتك":"Cart requests sent");
+ });
+ successObserver.observe(document.body,{childList:true,subtree:true});
+})();
