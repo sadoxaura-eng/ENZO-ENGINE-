@@ -1230,3 +1230,55 @@ body.ee-quickview-open{overflow:hidden}
 .ee-live-stats-grid strong{font-size:clamp(30px,5.2vw,44px);line-height:1.05;letter-spacing:-1.8px;background:linear-gradient(180deg,#ffffff 5%,#cbbcff 90%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 9px #a78bfa55)}
 .ee-live-stats-grid article span{font-size:10px;font-weight:700;letter-spacing:.35px;color:#aeb8d0}
 @media(max-width:520px){.ee-live-stats-grid article{min-height:88px;padding:12px 5px;gap:7px}.ee-live-stats-grid strong{font-size:clamp(25px,7vw,34px);letter-spacing:-1px}.ee-live-stats-grid article span{font-size:9px}}
+
+
+/* Premium number cards — strong contrast, clear hierarchy and individual accents. */
+.ee-live-stats-grid{gap:14px!important;max-width:900px!important;margin:24px auto 16px!important}
+.ee-live-stats-grid article,
+.ee-live-stats-grid article+article{
+  isolation:isolate!important;position:relative!important;overflow:hidden!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:10px!important;min-height:132px!important;padding:18px 12px!important;
+  border:1px solid #a78bfa38!important;border-radius:18px!important;
+  background:linear-gradient(155deg,#20213b 0%,#111526 58%,#0c1020 100%)!important;
+  box-shadow:0 12px 28px #0005,inset 0 1px 0 #ffffff12!important;
+  animation:ee-stat-float 3.4s ease-in-out infinite!important;
+}
+.ee-live-stats-grid article:before{
+  content:""!important;position:absolute!important;z-index:-1!important;
+  width:130px!important;height:90px!important;top:-48px!important;left:50%!important;
+  transform:translateX(-50%)!important;border-radius:50%!important;
+  background:#a78bfa30!important;filter:blur(28px)!important;
+}
+.ee-live-stats-grid article:after{
+  content:""!important;position:absolute!important;top:0!important;left:18%!important;right:18%!important;
+  height:2px!important;border-radius:0 0 8px 8px!important;background:linear-gradient(90deg,transparent,#b8a0ff,transparent)!important;
+  box-shadow:0 0 12px #a78bfa88!important;
+}
+.ee-live-stats-grid article:nth-child(2){animation-delay:.18s!important;border-color:#55d9e544!important}
+.ee-live-stats-grid article:nth-child(2):before{background:#42d9e52b!important}
+.ee-live-stats-grid article:nth-child(2):after{background:linear-gradient(90deg,transparent,#58dce8,transparent)!important;box-shadow:0 0 12px #58dce888!important}
+.ee-live-stats-grid article:nth-child(3){animation-delay:.36s!important;border-color:#f17ab544!important}
+.ee-live-stats-grid article:nth-child(3):before{background:#ed68ae2b!important}
+.ee-live-stats-grid article:nth-child(3):after{background:linear-gradient(90deg,transparent,#ff82c4,transparent)!important;box-shadow:0 0 12px #ff82c488!important}
+.ee-live-stats-grid strong,
+.ee-live-stats-grid strong.is-counting{
+  display:block!important;position:relative!important;z-index:1!important;
+  margin:0!important;padding:0 4px!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;
+  font-family:'Space Grotesk',sans-serif!important;font-size:clamp(36px,5.6vw,50px)!important;
+  font-weight:950!important;line-height:1!important;letter-spacing:-2px!important;
+  font-variant-numeric:tabular-nums!important;
+  text-shadow:0 0 10px #c8b5ff99,0 0 26px #a78bfa55!important;
+  filter:none!important;animation:ee-number-glow 2.4s ease-in-out infinite!important;
+}
+.ee-live-stats-grid article:nth-child(2) strong{color:#bafaff!important;-webkit-text-fill-color:#bafaff!important;text-shadow:0 0 10px #58dce899,0 0 26px #58dce855!important}
+.ee-live-stats-grid article:nth-child(3) strong{color:#ffd3e9!important;-webkit-text-fill-color:#ffd3e9!important;text-shadow:0 0 10px #ff82c499,0 0 26px #ff82c455!important}
+.ee-live-stats-grid article span{position:relative!important;z-index:1!important;color:#c6cce0!important;font-size:10px!important;font-weight:800!important;letter-spacing:1px!important;text-transform:uppercase!important}
+@media(max-width:520px){
+ .ee-live-stats-grid{gap:7px!important;margin:18px auto 13px!important}
+ .ee-live-stats-grid article,.ee-live-stats-grid article+article{min-height:105px!important;padding:13px 4px!important;border-radius:13px!important;gap:8px!important}
+ .ee-live-stats-grid strong,.ee-live-stats-grid strong.is-counting{font-size:clamp(27px,7.4vw,37px)!important;letter-spacing:-1.2px!important}
+ .ee-live-stats-grid article span{font-size:8px!important;letter-spacing:.35px!important}
+}
