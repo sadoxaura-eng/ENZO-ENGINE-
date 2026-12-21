@@ -169,19 +169,28 @@ export default {
         profileUrl.search = new URLSearchParams({ fields: "id,name,email,picture.type(large)", access_token: tokens.access_token }).toString();
         const profileResponse = await fetch(profileUrl.toString(), { headers: { "Accept": "application/json" } });
         const profile = await profileResponse.json();
-        if (!profileResponse.ok || !profile.id || !profile.email) return fail("facebook_email_required");
+        if (!profileResponse.ok || !profile.id) return fail("facebook_profile_failed");
         const facebookId = String(profile.id);
-        const email = String(profile.email).trim().toLowerCase();
-        if (!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email)) return fail("facebook_email_required");
-        const name = String(profile.name || email.split("@")[0]).slice(0, 120);
+        const suppliedEmail = typeof profile.email === "string" ? profile.email.trim().toLowerCase() : "";
+        const hasValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(suppliedEmail);
+        // Facebook may omit email even when the account has one. Keep the account
+        // keyed by Facebook ID and use a non-deliverable internal placeholder.
+        const email = hasValidEmail ? suppliedEmail : "facebook-" + facebookId + "@users.enzo.invalid";
+        const name = String(profile.name || (hasValidEmail ? suppliedEmail.split("@")[0] : "Facebook User")).slice(0, 120);
         const avatar = typeof profile.picture?.data?.url === "string" ? profile.picture.data.url.slice(0, 1000) : "";
         let user = await env.DB.prepare("SELECT id FROM users WHERE facebook_id=?").bind(facebookId).first();
         if (user) {
+          if (hasValidEmail) {
+            const existingEmail = await env.DB.prepare("SELECT id FROM users WHERE email=? AND id<>?").bind(email, user.id).first();
+            if (existingEmail) return fail("facebook_email_already_registered");
+          }
           await env.DB.prepare("UPDATE users SET email=?,name=?,avatar_url=?,updated_at=CURRENT_TIMESTAMP WHERE id=?")
             .bind(email, name, avatar, user.id).run();
         } else {
-          const existingEmail = await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first();
-          if (existingEmail) return fail("facebook_email_already_registered");
+          if (hasValidEmail) {
+            const existingEmail = await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first();
+            if (existingEmail) return fail("facebook_email_already_registered");
+          }
           const userId = crypto.randomUUID();
           await env.DB.prepare("INSERT INTO users (id,google_sub,facebook_id,email,name,avatar_url) VALUES (?,?,?,?,?,?)")
             .bind(userId, "facebook:" + facebookId, facebookId, email, name, avatar).run();
