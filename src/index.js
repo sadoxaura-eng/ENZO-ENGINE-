@@ -206,6 +206,17 @@ export default {
       });
     }
 
+    if (url.pathname === "/api/analytics/stats" && request.method === "GET") {
+      try {
+        const stats = await env.DB.prepare(
+          "SELECT COUNT(*) AS visits, COUNT(DISTINCT visitor_hash) AS visitors FROM site_analytics WHERE viewed_at >= datetime('now','-24 hours')"
+        ).first();
+        return json({ visits: Number(stats?.visits || 0), visitors: Number(stats?.visitors || 0), period_hours: 24 });
+      } catch {
+        return json({ error: "Analytics temporarily unavailable." }, 503);
+      }
+    }
+
     if (url.pathname === "/api/analytics/visit" && request.method === "POST") {
       try {
         const body = await request.json().catch(() => ({}));
