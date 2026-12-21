@@ -36,3 +36,6 @@ nav{display:flex;gap:30px;color:#cdbbc9;font-size:13px}.header-actions{display:f
 .product:hover{transform:translateY(-6px);border-color:#ff3eb577;box-shadow:0 14px 38px #0006}
 .topbar .brand{animation:enzo-glow 5s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.hero,.hero-mark,.feature-row article,.product,.section-head h2,.track-section h2,.support h2,.topbar .brand{animation:none!important}}
+
+/* Clear inventory visibility on every product card */
+.stock-note{display:inline-flex;align-items:center;gap:6px;width:fit-content;max-width:100%;margin:12px 0 2px;padding:8px 11px;border:1px solid #ff3eb577;border-radius:5px;background:#ff3eb51a;color:#ffd5ef!important;font-size:12px!important;font-weight:800;line-height:1.4!important;letter-spacing:.2px}.stock-note.stock-in{border-color:#55d6a477;background:#55d6a415;color:#a9f2d2!important}.stock-note.stock-out{border-color:#ff829077;background:#ff829015;color:#ffadb5!important}.stock-note.stock-unlimited{border-color:#ff3eb577}
