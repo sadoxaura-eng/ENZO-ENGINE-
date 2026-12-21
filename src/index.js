@@ -328,7 +328,7 @@ export default {
         const roles=["manager","editor","support","analyst"];
         const validPermissions=["overview","products","orders","customers","drops","store","admins"];
         const permissions=Array.isArray(b?.permissions)?[...new Set(b.permissions.filter(x=>validPermissions.includes(x)))]:[];
-        if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email===String(env.ADMIN_EMAIL).toLowerCase()||!roles.includes(b?.role)) return json({error:"Enter a valid email and role."},400);
+        if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email===String(env.ADMIN_EMAIL).toLowerCase()||!roles.includes(b?.role)) return json({error:"Enter a valid email and role."},400);
         await env.DB.prepare("INSERT INTO admin_members (email,role,permissions,active) VALUES (?,?,?,1) ON CONFLICT(email) DO UPDATE SET role=excluded.role,permissions=excluded.permissions,active=1,updated_at=CURRENT_TIMESTAMP")
           .bind(email,b.role,JSON.stringify(permissions)).run();
         await audit("admin_member_saved",email);
