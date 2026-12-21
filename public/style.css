@@ -122,3 +122,13 @@ body.ee-intro-active{overflow:hidden}
 @keyframes guardian-ring{to{transform:rotate(360deg)}}
 @keyframes guardian-pulse{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:1;transform:scale(1.035)}}
 @media(max-width:700px){.ee-character-stage:after{width:min(74vw,300px)}.ee-character-stage .ee-anime{max-height:290px;width:auto;max-width:82vw}.ee-mascot{width:88px;right:9px;bottom:9px}.ee-mascot .ee-anime{width:62px;height:76px}.ee-mascot>span{font-size:7px}.ee-mascot>span b{font-size:6px}}
+
+/* Official ENZO ENGINE X animated character */
+.hero-guardian{position:absolute;z-index:0;right:5%;top:7%;width:clamp(240px,34vw,430px);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;filter:drop-shadow(0 18px 35px #8b5cf677);animation:guardian-float 4.2s ease-in-out infinite}
+.hero-guardian img{display:block;width:100%;height:auto;object-fit:contain;border-radius:22px;mix-blend-mode:screen;mask-image:radial-gradient(ellipse 78% 78% at 50% 48%,#000 58%,transparent 100%)}
+.hero-guardian span{padding:9px 15px;border:1px solid #a78bfa66;border-radius:30px;background:#090b16df;color:#eee8ff;font:800 9px 'Space Grotesk',sans-serif;letter-spacing:2px;box-shadow:0 0 22px #8b5cf644}
+.hero-guardian b{color:#55d6c2;font-size:8px}
+.ee-character-stage .ee-anime{width:min(100%,460px);max-height:560px;animation:guardian-float 4.2s ease-in-out infinite;filter:drop-shadow(0 14px 38px #8b5cf699)}
+.ee-mascot .ee-anime{animation:guardian-float 3.4s ease-in-out infinite}
+@keyframes guardian-float{0%,100%{transform:translateY(0) rotate(-.4deg)}50%{transform:translateY(-15px) rotate(.8deg)}}
+@media(max-width:700px){.hero-guardian{right:-12px;top:155px;width:190px;opacity:.52}.hero-guardian span{font-size:7px;padding:7px 10px}.hero h1,.hero p,.hero-overline,.hero .cta{max-width:100%;position:relative;z-index:2}.ee-character-stage{height:43vh;max-height:350px}.ee-character-stage .ee-anime{max-height:340px;max-width:88vw;width:auto}.ee-mascot{width:104px;right:10px;bottom:10px}.ee-mascot .ee-anime{width:76px;height:90px}}
