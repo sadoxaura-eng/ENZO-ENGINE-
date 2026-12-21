@@ -134,7 +134,7 @@ export default {
     if (url.pathname === "/api/auth/facebook/start" && request.method === "GET") {
       if (!env.FACEBOOK_APP_ID || !env.FACEBOOK_APP_SECRET) return json({ error: "Facebook sign-in is not configured yet." }, 503);
       const state = randomToken(24);
-      const facebook = new URL("https://www.facebook.com/v24.0/dialog/oauth");
+      const facebook = new URL("https://www.facebook.com/v27.0/dialog/oauth");
       facebook.search = new URLSearchParams({
         client_id: env.FACEBOOK_APP_ID,
         redirect_uri: facebookRedirectUri,
@@ -155,7 +155,7 @@ export default {
       if (url.searchParams.has("error") || !code || !state || !savedState || state !== savedState) return fail("facebook_cancelled_or_invalid_state");
       if (!env.FACEBOOK_APP_ID || !env.FACEBOOK_APP_SECRET) return fail("facebook_not_configured");
       try {
-        const tokenUrl = new URL("https://graph.facebook.com/v24.0/oauth/access_token");
+        const tokenUrl = new URL("https://graph.facebook.com/v27.0/oauth/access_token");
         tokenUrl.search = new URLSearchParams({
           client_id: env.FACEBOOK_APP_ID,
           client_secret: env.FACEBOOK_APP_SECRET,
