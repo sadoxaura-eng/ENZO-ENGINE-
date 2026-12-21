@@ -567,3 +567,31 @@ footer{border-color:#ff75bd22;background:#100710}
  .hero-art-wrap:after{inset:9%;filter:drop-shadow(0 0 5px #ff4fa3);animation-duration:9s}
 }
 @media(prefers-reduced-motion:reduce){.hero-art-wrap:after{animation:none!important}}
+
+
+/* ENZO ENGINE X — fictional storefront showcase cards */
+.demo-product{overflow:hidden;padding:0 0 23px;min-height:0}
+.demo-art{position:relative;isolation:isolate;display:grid;place-items:center;min-height:205px;margin:0 0 19px;overflow:hidden;background:#17152a}
+.demo-art:before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(circle at 50% 48%,#ffffff24,transparent 37%),linear-gradient(135deg,#25164b,#10121d 72%)}
+.demo-art:after{content:"";position:absolute;inset:12px;border:1px solid #ffffff25;border-radius:11px;z-index:-1}
+.demo-art-orbit{position:absolute;width:142px;height:142px;border:1px solid #ffffff65;border-radius:50%;box-shadow:0 0 35px currentColor,inset 0 0 30px #ffffff13;transform:rotate(-24deg) scaleX(1.25);animation:demo-orbit 12s linear infinite}
+.demo-art-orbit:before,.demo-art-orbit:after{content:"";position:absolute;inset:19px;border:1px solid currentColor;border-radius:50%;opacity:.5;transform:rotate(60deg) scaleX(.6)}
+.demo-art-orbit:after{inset:-20px;opacity:.22;transform:rotate(-40deg) scaleX(.8)}
+.demo-art-mark{font-family:'Space Grotesk',sans-serif;font-size:104px;font-weight:900;line-height:1;color:#fff;text-shadow:0 0 28px currentColor,0 8px 30px #0008;transform:translateY(-3px)}
+.demo-art-word,.demo-art-code{position:absolute;left:22px;right:22px;bottom:19px;font-size:9px;font-weight:900;letter-spacing:3px;color:#ffffffd9}
+.demo-art-word b{color:currentColor}.demo-art-code{top:20px;bottom:auto;text-align:right;color:#ffffff9c;font-size:8px}
+.demo-violet{color:#c5a4ff}.demo-violet:before{background:radial-gradient(circle at 50% 45%,#a56bff77,transparent 42%),linear-gradient(135deg,#30145d,#10121d 75%)}
+.demo-cyan{color:#72f4ef}.demo-cyan:before{background:radial-gradient(circle at 50% 45%,#31d8d877,transparent 42%),linear-gradient(135deg,#103d50,#10121d 75%)}
+.demo-pink{color:#ff8cdb}.demo-pink:before{background:radial-gradient(circle at 50% 45%,#ed58bd77,transparent 42%),linear-gradient(135deg,#50133f,#10121d 75%)}
+.demo-blue{color:#8fb7ff}.demo-blue:before{background:radial-gradient(circle at 50% 45%,#477dff77,transparent 42%),linear-gradient(135deg,#172c62,#10121d 75%)}
+.demo-orange{color:#ffc17a}.demo-orange:before{background:radial-gradient(circle at 50% 45%,#ff9c4677,transparent 42%),linear-gradient(135deg,#563018,#10121d 75%)}
+.demo-green{color:#8bf0b7}.demo-green:before{background:radial-gradient(circle at 50% 45%,#42d88a77,transparent 42%),linear-gradient(135deg,#164632,#10121d 75%)}
+.demo-product-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 22px}
+.demo-product-meta small{color:var(--accent2);font-size:9px;font-weight:900;letter-spacing:1.5px}
+.demo-pill{padding:6px 8px;border:1px solid #e879f966;border-radius:20px;background:#e879f916;color:#f3b8ff;font-size:8px;font-weight:900;letter-spacing:.5px;text-align:center}
+.demo-product h3{margin:15px 22px 8px;font-size:19px}
+.demo-product p{margin:0 22px 14px;min-height:58px}
+.demo-preview-price{display:flex;justify-content:space-between;align-items:center;margin:5px 22px 0;padding-top:13px;border-top:1px solid #ffffff16;color:#c7b5ff;font-size:10px;font-weight:900;letter-spacing:2px}
+.demo-preview-price span{color:#e879f9;font-size:17px}
+@keyframes demo-orbit{to{transform:rotate(336deg) scaleX(1.25)}}
+@media(max-width:700px){.demo-art{min-height:225px}.demo-product p{min-height:0}}
