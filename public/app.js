@@ -198,7 +198,24 @@ function renderOrderForm(product){
   try{
    const response=await fetch(`${window.ENZO_CONFIG.API_BASE}/api/orders`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({product_id:product.id,customer_name:values.get("customer_name"),customer_email:values.get("customer_email"),customer_phone:values.get("customer_phone"),note:values.get("note")})});
    const data=await response.json();if(!response.ok)throw new Error(data.error||t.orderError);
-   form.innerHTML=`<div class="order-success"><p>${t.orderSuccess}<strong>${escapeHtml(data.reference)}</strong></p><p class="payment-notice">${t.paymentNotice}</p><button type="button" class="order-track-link">${t.trackNow}</button></div>`;form.querySelector(".order-track-link").addEventListener("click",()=>{const tracker=document.querySelector("#track-form");tracker.elements.reference.value=data.reference;tracker.elements.email.value=String(values.get("customer_email")||"").trim();document.querySelector("#track").scrollIntoView({behavior:"smooth",block:"center"});});
+   const customerName=String(values.get("customer_name")||"").trim();
+   const customerEmail=String(values.get("customer_email")||"").trim();
+   const customerPhone=String(values.get("customer_phone")||"").trim();
+   const customerNote=String(values.get("note")||"").trim();
+   const orderMessage=[
+    "Hello ENZO ENGINE, I want to complete this order.",
+    "Product: "+product.name,
+    "Price: "+money(product.price_cents),
+    "Order reference: "+data.reference,
+    "Name: "+customerName,
+    "Email: "+customerEmail,
+    customerPhone?"Phone: "+customerPhone:"",
+    customerNote?"Note: "+customerNote:"",
+    "Please send me the manual payment instructions."
+   ].filter(Boolean).join("\n");
+   const telegramUrl="https://t.me/enzosaad?text="+encodeURIComponent(orderMessage);
+   form.innerHTML=`<div class="order-success"><p>${t.orderSuccess}<strong>${escapeHtml(data.reference)}</strong></p><p class="payment-notice">${t.paymentNotice}</p><a class="order-track-link telegram-order-link" href="${telegramUrl}" target="_blank" rel="noopener noreferrer">✈ Send order to Telegram</a><button type="button" class="order-track-link">${t.trackNow}</button></div>`;
+   form.querySelector(".order-track-link:not(.telegram-order-link)").addEventListener("click",()=>{const tracker=document.querySelector("#track-form");tracker.elements.reference.value=data.reference;tracker.elements.email.value=customerEmail;document.querySelector("#track").scrollIntoView({behavior:"smooth",block:"center"});});
   }catch(err){message.textContent=err.message||t.orderError;button.disabled=false;button.textContent=t.sendOrder;}
  });
 }
