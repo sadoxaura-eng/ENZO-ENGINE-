@@ -224,10 +224,10 @@ const UI_TRANSLATIONS={
 };
 function applyUiLanguage(lang){
  const ar=lang==="ar";document.documentElement.lang=ar?"ar":"en";document.documentElement.dir=ar?"rtl":"ltr";
- const replaceText=(value)=>{let out=value;for(const [en,arText] of Object.entries(UI_TRANSLATIONS)){if(out.includes(en))out=out.split(en).join(ar?arText:en)}return out};
+ const replaceText=(value)=>{let out=value;for(const [en,arText] of Object.entries(UI_TRANSLATIONS)){const from=ar?en:arText,to=ar?arText:en;if(from&&out.includes(from))out=out.split(from).join(to)}return out};
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(!node.nodeValue.trim())continue;const next=replaceText(node.nodeValue);if(next!==node.nodeValue)node.nodeValue=next}
  document.querySelectorAll("[placeholder],[title],[aria-label]").forEach(el=>{for(const attr of ["placeholder","title","aria-label"]){if(el.hasAttribute(attr)){const v=el.getAttribute(attr),next=replaceText(v);if(next!==v)el.setAttribute(attr,next)}}});
- const toggle=document.getElementById("language-toggle");if(toggle){toggle.textContent=ar?"English":"العربية";toggle.setAttribute("aria-label",ar?"Switch to English":"التبديل إلى العربية")}
+ const toggle=document.getElementById("language-toggle");if(toggle){const label=ar?"English":"العربية";if(toggle.textContent!==label)toggle.textContent=label;const aria=ar?"Switch to English":"التبديل إلى العربية";if(toggle.getAttribute("aria-label")!==aria)toggle.setAttribute("aria-label",aria)}
 }
 let currentUiLanguage=localStorage.getItem("enzo-admin-language")==="ar"?"ar":"en";
 document.getElementById("language-toggle").addEventListener("click",()=>{currentUiLanguage=currentUiLanguage==="ar"?"en":"ar";localStorage.setItem("enzo-admin-language",currentUiLanguage);applyUiLanguage(currentUiLanguage)});
