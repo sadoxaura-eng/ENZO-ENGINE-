@@ -259,6 +259,46 @@ updateCartBadge();
  grid.parentNode.insertBefore(toolbar,grid);
  const search=toolbar.querySelector("input"),filter=toolbar.querySelector("button"),categorySelect=toolbar.querySelector("#ee-category-filter"),sortSelect=toolbar.querySelector("#ee-sort-products");
  const toast=document.createElement("div");toast.className="ee-toast";toast.setAttribute("role","status");toast.setAttribute("aria-live","polite");document.body.append(toast);
+ const quickLabels={
+  en:{button:"Quick view",close:"Close",category:"CATEGORY",details:"PRODUCT DETAILS",demo:"DEMO • NOT FOR SALE"},
+  ar:{button:"عرض سريع",close:"إغلاق",category:"الفئة",details:"تفاصيل المنتج",demo:"عرض تجريبي • غير متاح للبيع"},
+  fr:{button:"Aperçu rapide",close:"Fermer",category:"CATÉGORIE",details:"DÉTAILS DU PRODUIT",demo:"APERÇU • NON DISPONIBLE À L’ACHAT"},
+  es:{button:"Vista rápida",close:"Cerrar",category:"CATEGORÍA",details:"DETALLES DEL PRODUCTO",demo:"MUESTRA • NO ESTÁ A LA VENTA"},
+  hi:{button:"त्वरित दृश्य",close:"बंद करें",category:"श्रेणी",details:"उत्पाद विवरण",demo:"डेमो • बिक्री के लिए नहीं"},
+  tr:{button:"Hızlı görünüm",close:"Kapat",category:"KATEGORİ",details:"ÜRÜN DETAYLARI",demo:"ÖNİZLEME • SATILIK DEĞİL"},
+  zh:{button:"快速查看",close:"关闭",category:"类别",details:"产品详情",demo:"演示 • 不出售"},
+  pt:{button:"Visualização rápida",close:"Fechar",category:"CATEGORIA",details:"DETALHES DO PRODUTO",demo:"DEMO • NÃO ESTÁ À VENDA"},
+  id:{button:"Lihat cepat",close:"Tutup",category:"KATEGORI",details:"DETAIL PRODUK",demo:"DEMO • TIDAK DIJUAL"},
+  ru:{button:"Быстрый просмотр",close:"Закрыть",category:"КАТЕГОРИЯ",details:"ИНФОРМАЦИЯ О ТОВАРЕ",demo:"ДЕМО • НЕ ПРОДАЁТСЯ"}
+ };
+ const quickView=document.createElement("div");
+ quickView.className="ee-quickview";quickView.hidden=true;
+ quickView.setAttribute("role","dialog");quickView.setAttribute("aria-modal","true");quickView.setAttribute("aria-labelledby","ee-quickview-title");
+ quickView.innerHTML='<div class="ee-quickview-backdrop" data-qv-close></div><section class="ee-quickview-panel"><button type="button" class="ee-quickview-close" data-qv-close aria-label="Close">×</button><div class="ee-quickview-art"></div><div class="ee-quickview-content"><span class="ee-quickview-eyebrow"></span><h2 id="ee-quickview-title"></h2><div class="ee-quickview-category"></div><p class="ee-quickview-description"></p><div class="ee-quickview-price"></div><div class="ee-quickview-footer">ENZO ENGINE <b>X</b></div></div></section>';
+ document.body.append(quickView);
+ const qvClose=()=>{quickView.hidden=true;document.body.classList.remove("ee-quickview-open");};
+ const qvText=()=>quickLabels[lang()]||quickLabels.en;
+ function openQuickView(card){
+  const labels=qvText(),title=card.querySelector("h3")?.textContent?.trim()||"ENZO ENGINE X";
+  const category=card.querySelector("small")?.textContent?.trim()||labels.category;
+  const description=card.querySelector("p")?.textContent?.trim()||"Premium digital product.";
+  const isDemo=card.classList.contains("demo-product");
+  const art=card.querySelector(".demo-art");
+  const artBox=quickView.querySelector(".ee-quickview-art");artBox.replaceChildren();
+  if(art)artBox.append(art.cloneNode(true));
+  else{const monogram=document.createElement("div");monogram.className="ee-quickview-live-art";monogram.textContent="ENZO ENGINE X";artBox.append(monogram);}
+  quickView.querySelector(".ee-quickview-eyebrow").textContent=isDemo?labels.demo:labels.details;
+  quickView.querySelector("#ee-quickview-title").textContent=title;
+  quickView.querySelector(".ee-quickview-category").textContent=labels.category+" / "+category;
+  quickView.querySelector(".ee-quickview-description").textContent=description;
+  quickView.querySelector(".ee-quickview-price").textContent=card.querySelector(".demo-preview-price,.price")?.textContent?.trim()||"";
+  quickView.querySelector(".ee-quickview-close").setAttribute("aria-label",labels.close);
+  quickView.hidden=false;document.body.classList.add("ee-quickview-open");
+  quickView.querySelector(".ee-quickview-close").focus();
+ }
+ quickView.addEventListener("click",e=>{if(e.target.closest("[data-qv-close]"))qvClose();});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!quickView.hidden)qvClose();});
+
  let toastTimer;
  function notify(message){toast.textContent=message;toast.classList.add("is-visible");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("is-visible"),1900);}
  function paintControls(){
@@ -279,6 +319,9 @@ updateCartBadge();
    let button=card.querySelector(".ee-fav-button");
    if(!button){button=document.createElement("button");button.type="button";button.className="ee-fav-button";button.setAttribute("aria-label","Toggle favourite");card.prepend(button);}
    const active=favourites.includes(String(id));button.textContent=active?"♥":"♡";button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));
+   let quickButton=card.querySelector(".ee-quickview-trigger");
+   if(!quickButton){quickButton=document.createElement("button");quickButton.type="button";quickButton.className="ee-quickview-trigger";quickButton.textContent=(quickLabels[lang()]||quickLabels.en).button;card.append(quickButton);}
+   else quickButton.textContent=(quickLabels[lang()]||quickLabels.en).button;
    const category=card.querySelector("small")?.textContent?.trim().toLowerCase()||"";
    card.hidden=(onlySaved&&!active)||(query&&!card.textContent.toLowerCase().includes(query))||(categorySelect.value&&category!==categorySelect.value);
    card.style.order=String(cards.indexOf(card));
@@ -297,6 +340,8 @@ updateCartBadge();
  sortSelect.addEventListener("change",()=>{sortMode=sortSelect.value;decorate();});
  filter.addEventListener("click",()=>{onlySaved=!onlySaved;decorate();});
  grid.addEventListener("click",e=>{
+  const quickButton=e.target.closest(".ee-quickview-trigger");
+  if(quickButton){const card=quickButton.closest(".product");if(card)openQuickView(card);return;}
   const button=e.target.closest(".ee-fav-button");if(!button)return;
   const card=button.closest(".product"),id=String(card?.dataset.eeFavId||"");if(!id)return;
   if(favourites.includes(id)){favourites=favourites.filter(x=>x!==id);notify(t().removedToast);}
