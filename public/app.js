@@ -264,10 +264,10 @@ updateCartBadge();
  function paintControls(){
   const labels=t();search.placeholder=labels.search;filter.querySelector("span").textContent=onlySaved?labels.all:labels.saved;filter.classList.toggle("active",onlySaved);
   categorySelect.setAttribute("aria-label",labels.category);sortSelect.setAttribute("aria-label",labels.sort);
-  if(!categorySelect.options.length){
-   const categories=[...new Set([...grid.querySelectorAll(".product")].map(card=>card.querySelector("small")?.textContent?.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-   categorySelect.innerHTML='<option value="">'+labels.all+'</option>'+categories.map(c=>'<option value="'+escapeHtml(c.toLowerCase())+'">'+escapeHtml(c)+'</option>').join("");
-  }
+  const selectedCategory=categorySelect.value;
+  const categories=[...new Set([...grid.querySelectorAll(".product")].map(card=>card.querySelector("small")?.textContent?.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  categorySelect.innerHTML='<option value="">'+labels.all+'</option>'+categories.map(c=>'<option value="'+escapeHtml(c.toLowerCase())+'">'+escapeHtml(c)+'</option>').join("");
+  if(categories.some(c=>c.toLowerCase()===selectedCategory))categorySelect.value=selectedCategory;
   sortSelect.innerHTML='<option value="featured">'+labels.featured+'</option><option value="az">'+labels.az+'</option><option value="za">'+labels.za+'</option>';
   sortSelect.value=sortMode;
  }
