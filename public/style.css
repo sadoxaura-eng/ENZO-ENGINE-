@@ -333,3 +333,57 @@ footer{border-color:#ff75bd22;background:#100710}
 
 /* Artwork already contains the ENZO ENGINE X title and feature labels. */
 .ee-intro-overlay{display:none!important}
+
+
+/* Compact intro artwork + centered automatic loading bar */
+.ee-intro-art{
+  inset:50% auto auto 50%!important;
+  width:min(88vw,760px)!important;
+  height:min(78svh,760px)!important;
+  transform:translate(-50%,-50%)!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+.ee-intro-shade{
+  background:linear-gradient(180deg,#10071030 0%,#10071008 48%,#100710aa 100%)!important;
+}
+.ee-intro-overlay{
+  display:block!important;
+  left:50%!important;
+  bottom:5vh!important;
+  transform:translateX(-50%)!important;
+  width:min(430px,78vw)!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+}
+.ee-intro-overlay>*:not(.ee-loading):not(.ee-loading-status){display:none!important}
+.ee-intro-overlay .ee-loading{
+  display:flex!important;
+  align-items:center!important;
+  gap:12px!important;
+  margin:0!important;
+}
+.ee-intro-overlay .ee-loading-track{height:7px!important}
+.ee-intro-overlay .ee-loading strong{
+  color:#fff!important;
+  font-size:12px!important;
+  min-width:34px!important;
+  text-shadow:0 1px 8px #000!important;
+}
+.ee-intro-overlay .ee-loading-status{
+  display:block!important;
+  margin-top:9px!important;
+  color:#ffe1ef!important;
+  text-align:center!important;
+  font-size:8px!important;
+  letter-spacing:1.5px!important;
+  text-shadow:0 1px 8px #000!important;
+}
+@media(max-width:700px){
+ .ee-intro-art{width:94vw!important;height:75svh!important}
+ .ee-intro-overlay{width:76vw!important;bottom:5vh!important}
+}
