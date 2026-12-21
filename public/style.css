@@ -520,3 +520,30 @@ footer{border-color:#ff75bd22;background:#100710}
  .hero h1,.hero p,.hero .cta{position:relative!important;z-index:3!important}
  .hero:after{width:260px!important;height:260px!important;right:-60px!important;top:34%!important}
 }
+
+
+/* ENZO ENGINE X — larger storefront artwork, balanced on desktop and mobile */
+.hero{min-height:740px!important}
+.hero-art-wrap{
+ right:0!important;top:50%!important;
+ width:clamp(390px,48vw,620px)!important;
+ height:88%!important;max-height:650px!important;
+ opacity:1!important;overflow:visible!important;
+}
+.hero-art{
+ width:100%!important;height:100%!important;
+ object-fit:contain!important;object-position:center!important;
+ opacity:1!important;
+}
+.hero-overline,.hero h1,.hero p,.hero .cta{max-width:min(51%,680px)!important}
+@media(max-width:700px){
+ .hero{min-height:790px!important;padding:100px 7% 300px!important}
+ .hero-art-wrap{
+  left:50%!important;right:auto!important;top:auto!important;bottom:0!important;
+  transform:none!important;translate:-50% 0!important;
+  width:min(96vw,480px)!important;height:54%!important;max-height:430px!important;
+  opacity:1!important;
+ }
+ .hero-art{width:100%!important;height:100%!important;object-fit:contain!important}
+ .hero-overline,.hero h1,.hero p,.hero .cta{max-width:100%!important}
+}
