@@ -1,18 +1,25 @@
-// ENZO ENGINE X intro: guaranteed exit even if animation frames are throttled.
+// ENZO ENGINE X intro: show once per tab; browser Back restores the page without replaying it.
 (()=>{
  const screen=document.querySelector("#ee-intro");
  if(!screen)return;
- const fill=document.querySelector("#ee-progress-fill");
- const number=document.querySelector("#ee-progress-number");
- const status=document.querySelector("#ee-loading-status");
- let started=Date.now(),finished=false;
+ let alreadySeen=false;
+ try{alreadySeen=sessionStorage.getItem("ee-intro-seen-v1")==="1";}catch{}
  const finish=()=>{
-  if(finished)return;
-  finished=true;
   screen.classList.add("is-leaving");
   document.body.classList.remove("ee-intro-active");
   document.querySelector("main")?.classList.add("ee-main-reveal");
   window.setTimeout(()=>screen.remove(),950);
+ };
+ if(alreadySeen){screen.remove();document.body.classList.remove("ee-intro-active");return;}
+ const fill=document.querySelector("#ee-progress-fill");
+ const number=document.querySelector("#ee-progress-number");
+ const status=document.querySelector("#ee-loading-status");
+ let started=Date.now(),finished=false;
+ const complete=()=>{
+  if(finished)return;
+  finished=true;
+  try{sessionStorage.setItem("ee-intro-seen-v1","1");}catch{}
+  finish();
  };
  const update=()=>{
   if(finished||!screen.isConnected)return;
@@ -20,11 +27,14 @@
   if(fill)fill.style.width=p+"%";
   if(number)number.textContent=String(p);
   if(status)status.textContent=p<28?"SUMMONING THE ENZO GUARDIAN...":p<62?"CHARGING ANIME CORE...":p<92?"SYNCHRONIZING MARKETPLACE...":"WELCOME TO ENZO ENGINE X";
-  if(p>=100)finish();
+  if(p>=100){window.clearInterval(progressTimer);complete();}
  };
  const progressTimer=window.setInterval(update,60);
- window.setTimeout(()=>{window.clearInterval(progressTimer);finish();},3400);
+ window.setTimeout(()=>{window.clearInterval(progressTimer);complete();},3400);
  update();
+ window.addEventListener("pageshow",event=>{
+  if(event.persisted){window.clearInterval(progressTimer);complete();}
+ });
 })();
 const grid=document.querySelector("#products");
 const statusEl=document.querySelector("#api-status");
@@ -278,9 +288,7 @@ updateCartBadge();
  });
  const observer=new MutationObserver(()=>decorate());observer.observe(grid,{childList:true,subtree:false});
  decorate();
- const support=document.createElement("a");support.className="ee-support-float";support.href="https://t.me/enzosaad";support.target="_blank";support.rel="noopener noreferrer";support.innerHTML='<span aria-hidden="true">✈</span><span></span>';support.setAttribute("aria-label","Contact ENZO on Telegram");document.body.append(support);
- function updateSupport(){support.querySelector("span:last-child").textContent=t().support;paintControls();}
- document.querySelector("#language")?.addEventListener("change",updateSupport);updateSupport();
+ // Removed the extra floating Telegram "Chat with ENZO" pill; official Telegram links remain in the footer section.
  document.addEventListener("click",e=>{if(e.target.closest("[data-add-cart]"))notify(t().cartToast);});
  const successObserver=new MutationObserver(()=>{
   if(document.querySelector("#order-panel .order-success"))notify(lang()==="ar"?"توصلنا بطلبك بنجاح":lang()==="fr"?"Demande envoyée":"Order request received");
