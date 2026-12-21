@@ -1089,3 +1089,10 @@ body.ee-quickview-open{overflow:hidden}
 @media(max-width:900px){.ee-drop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.ee-drop-section{padding:25px 13px;border-radius:15px}.ee-drop-heading{align-items:flex-start;flex-direction:column;gap:12px;margin-bottom:18px}.ee-drop-heading p{font-size:11px}.ee-drop-grid{gap:9px}.ee-drop-art{min-height:125px}.ee-drop-card-body{padding:10px}.ee-drop-card h3{font-size:11px;min-height:34px}.ee-drop-dates{font-size:8px}.ee-drop-dates b{font-size:9px}.ee-drop-countdown{font-size:15px;gap:3px}.ee-drop-countdown small{font-size:7px}.ee-drop-demo{font-size:6px}}
 @media(max-width:350px){.ee-drop-grid{grid-template-columns:1fr}.ee-drop-art{min-height:170px}}
+
+/* Admin-managed ENZO DROP artwork */
+.ee-drop-custom-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;z-index:0}
+.ee-drop-art{position:relative;overflow:hidden}
+.ee-drop-art .ee-drop-demo{z-index:2}
+.ee-drop-empty{grid-column:1/-1;text-align:center;padding:28px;color:var(--muted,#9aa3b7)}
+.ee-drop-card-body>p{color:var(--muted,#9aa3b7);font-size:12px;line-height:1.6;margin:8px 0}
