@@ -29,3 +29,20 @@ and tested before accepting real orders. Never put secrets in frontend files.
 
 Do not enable public admin access. Do not add payment keys until a trusted payment provider
 and server-side webhook verification are implemented.
+
+
+## ENZO ENGINE X Admin Control Center
+
+- Admin page: `/admin/` on the storefront Worker domain.
+- Protect both `/admin/*` and `/api/admin/*` with Cloudflare Access.
+- Keep `ADMIN_EMAIL` and `CF_ACCESS_TEAM_DOMAIN` configured as Worker variables.
+- Apply the new D1 migration before using product scheduling and ENZO DROP management:
+
+```bash
+npx wrangler d1 migrations apply enzo-engine-x-db --remote
+```
+
+The admin control center currently supports product creation/editing, prices, descriptions,
+categories, image keys/URLs, stock, publishing, release and expiry scheduling, ENZO DROP
+creation/editing/scheduling, order status management, and customer listing. The public
+storefront automatically hides products and drops before their release time and after expiry.
