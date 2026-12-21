@@ -211,9 +211,16 @@ export default {
       }
     }
 
+    if (url.pathname === "/api/drops" && request.method === "GET") {
+      try {
+        const {results}=await env.DB.prepare("SELECT id,title,subtitle,description,image_url,release_at,expires_at FROM enzo_drops WHERE active=1 AND (release_at IS NULL OR julianday(release_at)<=julianday('now')) AND (expires_at IS NULL OR julianday(expires_at)>julianday('now')) ORDER BY release_at DESC").all();
+        return json({drops:results||[]});
+      } catch { return json({drops:[]}); }
+    }
+
     if (url.pathname === "/api/products" && request.method === "GET") {
       const { results } = await env.DB.prepare(
-        "SELECT id,name,description,price_cents,category,image_key,stock,stock_unlimited FROM products WHERE active=1 ORDER BY created_at DESC"
+        "SELECT id,name,description,price_cents,category,image_key,stock,stock_unlimited,release_at,expires_at FROM products WHERE active=1 AND (release_at IS NULL OR julianday(release_at)<=julianday('now')) AND (expires_at IS NULL OR julianday(expires_at)>julianday('now')) ORDER BY created_at DESC"
       ).all();
       return json({ products: results || [] });
     }
@@ -284,6 +291,35 @@ export default {
 
     if (url.pathname.startsWith("/api/admin/")) {
       if (!(await requireAdmin(request, env))) return json({ error: "Unauthorized" }, 401);
+
+      if (url.pathname === "/api/admin/drops" && request.method === "GET") {
+        const {results}=await env.DB.prepare("SELECT * FROM enzo_drops ORDER BY created_at DESC").all();
+        return json({drops:results||[]});
+      }
+      if (url.pathname === "/api/admin/drops" && request.method === "POST") {
+        const b=await request.json().catch(()=>null);
+        if(!b||typeof b.title!=="string"||!b.title.trim()) return json({error:"Drop title is required."},400);
+        const id=crypto.randomUUID();
+        await env.DB.prepare("INSERT INTO enzo_drops (id,title,subtitle,description,image_url,release_at,expires_at,active) VALUES (?,?,?,?,?,?,?,?)")
+          .bind(id,b.title.trim().slice(0,120),String(b.subtitle||"").slice(0,180),String(b.description||"").slice(0,3000),String(b.image_url||"").slice(0,1000),b.release_at||null,b.expires_at||null,b.active===false?0:1).run();
+        return json({ok:true,id},201);
+      }
+      if (url.pathname.startsWith("/api/admin/drops/") && request.method === "PATCH") {
+        const id=decodeURIComponent(url.pathname.slice("/api/admin/drops/".length));
+        const b=await request.json().catch(()=>null);
+        if(!id||id.includes("/")||!b) return json({error:"Invalid drop update."},400);
+        const fields=["title","subtitle","description","image_url","release_at","expires_at","active"].filter(k=>Object.prototype.hasOwnProperty.call(b,k));
+        if(!fields.length) return json({error:"No fields to update."},400);
+        if(b.title!==undefined&&(!String(b.title).trim()||String(b.title).length>120)) return json({error:"Invalid drop title."},400);
+        const vals=fields.map(k=>k==="active"?(b[k]?1:0):b[k]);
+        await env.DB.prepare("UPDATE enzo_drops SET "+fields.map(k=>k+"=?").join(",")+",updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(...vals,id).run();
+        return json({ok:true});
+      }
+      if (url.pathname.startsWith("/api/admin/drops/") && request.method === "DELETE") {
+        const id=decodeURIComponent(url.pathname.slice("/api/admin/drops/".length));
+        await env.DB.prepare("UPDATE enzo_drops SET active=0,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(id).run();
+        return json({ok:true});
+      }
 
       if (url.pathname === "/api/admin/dashboard" && request.method === "GET") {
         try {
