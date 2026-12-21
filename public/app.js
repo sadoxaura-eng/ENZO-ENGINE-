@@ -159,8 +159,23 @@ if(trackForm){
    const response=await fetch(url.toString());const data=await response.json();
    if(!response.ok){if(response.status===404)throw new Error(t.trackNotFound);throw new Error(data.error||t.trackError);}
    const order=data.order;
-   const labels={pending:lang==="ar"?"في انتظار الدفع":lang==="fr"?"En attente de paiement":"Awaiting payment",processing:lang==="ar"?"تم تأكيد الدفع / قيد التجهيز":lang==="fr"?"Paiement confirmé / préparation":"Payment confirmed / processing",completed:lang==="ar"?"مكتمل":lang==="fr"?"Terminée":"Completed",cancelled:lang==="ar"?"ملغى":lang==="fr"?"Annulée":"Cancelled"};
-   result.innerHTML='<article class="track-card"><div class="track-card-top"><span>'+escapeHtml(t.trackReference)+'</span><strong>'+escapeHtml(order.reference)+'</strong></div><h3>'+escapeHtml(order.product_name)+'</h3><div class="track-meta"><span>'+escapeHtml(t.trackStatus)+'</span><b class="status-'+escapeHtml(order.status)+'">'+escapeHtml(labels[order.status]||order.status)+'</b></div><div class="track-meta"><span>'+escapeHtml(t.trackDate)+'</span><b>'+escapeHtml(order.created_at)+'</b></div></article>';
+   const statusCopy={
+    en:{pending:"Request received",processing:"Being prepared",completed:"Completed",cancelled:"Cancelled",steps:["Request received","Processing","Completed"],amount:"Order total",cancelNote:"This order was cancelled."},
+    ar:{pending:"تم استلام الطلب",processing:"قيد التجهيز",completed:"مكتمل",cancelled:"ملغى",steps:["تم استلام الطلب","قيد المعالجة","مكتمل"],amount:"مجموع الطلب",cancelNote:"تم إلغاء هذا الطلب."},
+    fr:{pending:"Demande reçue",processing:"En préparation",completed:"Terminée",cancelled:"Annulée",steps:["Demande reçue","Traitement","Terminée"],amount:"Total",cancelNote:"Cette commande a été annulée."},
+    es:{pending:"Solicitud recibida",processing:"En preparación",completed:"Completado",cancelled:"Cancelado",steps:["Solicitud recibida","Procesando","Completado"],amount:"Total del pedido",cancelNote:"Este pedido fue cancelado."},
+    hi:{pending:"अनुरोध प्राप्त",processing:"तैयारी जारी",completed:"पूरा हुआ",cancelled:"रद्द",steps:["अनुरोध प्राप्त","प्रोसेसिंग","पूरा हुआ"],amount:"कुल राशि",cancelNote:"यह ऑर्डर रद्द कर दिया गया।"},
+    tr:{pending:"Talep alındı",processing:"Hazırlanıyor",completed:"Tamamlandı",cancelled:"İptal edildi",steps:["Talep alındı","İşleniyor","Tamamlandı"],amount:"Sipariş toplamı",cancelNote:"Bu sipariş iptal edildi."},
+    zh:{pending:"已收到申请",processing:"处理中",completed:"已完成",cancelled:"已取消",steps:["已收到申请","处理中","已完成"],amount:"订单总额",cancelNote:"此订单已取消。"},
+    pt:{pending:"Pedido recebido",processing:"Em preparação",completed:"Concluído",cancelled:"Cancelado",steps:["Pedido recebido","Processando","Concluído"],amount:"Total do pedido",cancelNote:"Este pedido foi cancelado."},
+    id:{pending:"Permintaan diterima",processing:"Sedang diproses",completed:"Selesai",cancelled:"Dibatalkan",steps:["Permintaan diterima","Diproses","Selesai"],amount:"Total pesanan",cancelNote:"Pesanan ini dibatalkan."},
+    ru:{pending:"Заявка получена",processing:"В обработке",completed:"Завершён",cancelled:"Отменён",steps:["Заявка получена","Обработка","Завершён"],amount:"Сумма заказа",cancelNote:"Этот заказ отменён."}
+   };
+   const c=statusCopy[lang]||statusCopy.en;
+   const status=["pending","processing","completed","cancelled"].includes(order.status)?order.status:"pending";
+   const stage=status==="completed"?3:status==="processing"?2:1;
+   const timeline=status==="cancelled"?' <p class="track-cancel-note">'+escapeHtml(c.cancelNote)+'</p>': '<ol class="track-steps">'+c.steps.map((label,i)=>'<li class="'+(i+1<stage?'is-done':i+1===stage?'is-current':'')+'"><span class="track-step-dot">'+(i+1<stage?'✓':String(i+1))+'</span><span>'+escapeHtml(label)+'</span></li>').join("")+'</ol>';
+   result.innerHTML='<article class="track-card"><div class="track-card-top"><span>'+escapeHtml(t.trackReference)+'</span><strong>'+escapeHtml(order.reference)+'</strong></div><h3>'+escapeHtml(order.product_name)+'</h3><div class="track-meta"><span>'+escapeHtml(t.trackStatus)+'</span><b class="status-'+status+'">'+escapeHtml(c[status])+'</b></div>'+timeline+'<div class="track-meta"><span>'+escapeHtml(c.amount)+'</span><b>'+escapeHtml(money(order.price_cents))+'</b></div><div class="track-meta"><span>'+escapeHtml(t.trackDate)+'</span><b>'+escapeHtml(order.created_at)+'</b></div></article>';
   }catch(err){result.textContent=err.message||t.trackError;}
   finally{button.disabled=false;button.textContent=t.trackButton;}
  });
