@@ -16,20 +16,21 @@
 <section class="auth-side">
 <div class="auth-card">
 <a class="mobile-brand" href="./">ENZO <span>ENGINE X</span></a>
-<div class="auth-kicker"><span class="auth-kicker-dot"></span> MEMBER PORTAL <span class="auth-kicker-line"></span> ENZO ID</div><h2>Your next move<br><span>starts here.</span></h2><p class="sub">One account for your ENZO ENGINE experience. Sign-in options will become available when secure authentication is connected.</p>
+<div class="auth-kicker"><span class="auth-kicker-dot"></span> MEMBER PORTAL <span class="auth-kicker-line"></span> ENZO ID</div><h2>Your next move<br><span>starts here.</span></h2><p class="sub">One account for your ENZO ENGINE experience. Sign in securely with your Google account to access your ENZO ENGINE member space.</p>
 <div class="auth-options">
-<button class="google-button" type="button" disabled aria-disabled="true"><span class="google-g">G</span><span>Continue with Google</span><span class="soon">COMING SOON</span></button>
-<div class="separator"><span>EMAIL ACCESS</span></div>
-<label for="email">Email address</label><input id="email" type="email" placeholder="name@example.com" autocomplete="email" disabled>
-<label for="password">Password</label><input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" disabled>
-<button class="email-button" type="button" disabled>Sign in <span>↗</span></button>
+<button class="google-button" id="google-signin" type="button"><span class="google-g">G</span><span>Continue with Google</span><span class="soon">SECURE</span></button>
+<div class="separator"><span>GOOGLE ACCOUNT</span></div>
+<div id="auth-feedback" class="auth-feedback" role="status" aria-live="polite"></div>
 </div>
-<div class="notice"><span class="notice-icon">!</span><span><strong>Secure account access is in development.</strong><br>Google and email sign-in are not active yet. No credentials are collected or sent from this preview.</span></div>
+<div class="notice"><span class="notice-icon">✓</span><span><strong>Protected Google sign-in.</strong><br>Your password is handled by Google. ENZO ENGINE never asks you to enter it on this page.</span></div>
 <div class="security-line"><span> <b>01</b> PRIVATE BY DESIGN</span><span><b>02</b> SECURE SESSION</span><span><b>03</b> MEMBER ACCESS</span></div>
 <a class="store-link" href="./">← Explore the marketplace</a>
 </div>
-<div class="auth-bottom"><span>ENZO ENGINE X</span><span>SECURE ACCESS / IN DEVELOPMENT</span></div>
+<div class="auth-bottom"><span>ENZO ENGINE X</span><span>GOOGLE AUTHENTICATION</span></div>
 </section>
 </main>
 <footer><span>© 2026 ENZO ENGINE X</span><span>POWER YOUR NEXT LEVEL.</span></footer>
+<script>
+(()=>{const button=document.querySelector("#google-signin"),feedback=document.querySelector("#auth-feedback");const params=new URLSearchParams(location.search);if(params.has("auth")){if(feedback)feedback.textContent="Google account connected successfully.";history.replaceState({}, "", location.pathname);}if(params.has("auth_error")){if(feedback)feedback.textContent="Google sign-in could not be completed. Please try again.";history.replaceState({}, "", location.pathname);}button?.addEventListener("click",()=>{button.disabled=true;button.querySelector("span:nth-child(2)").textContent="Connecting to Google…";location.href="/api/auth/google/start";});fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json()).then(data=>{if(data.user&&feedback)feedback.textContent="Signed in as "+data.user.email;}).catch(()=>{});})();
+</script>
 </body></html>
