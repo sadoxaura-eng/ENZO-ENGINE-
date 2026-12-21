@@ -761,3 +761,30 @@ body:after{
  100%{transform:translate3d(-12px,-64px,0) scale(.9) rotate(360deg)}
 }
 @media(prefers-reduced-motion:reduce){.ee-global-orb,.ee-orb,.hero-orb{animation:ee-blue-roam 3.4s ease-in-out infinite alternate!important}}
+
+
+/* Keep roaming blue spheres clear of artwork and product images */
+.ee-global-orbs{z-index:0!important}
+.ee-global-orb{z-index:0!important}
+.ee-intro .ee-orb-field{z-index:2!important}
+.ee-intro .ee-orb-field .ee-orb{width:clamp(8px,1vw,14px)!important}
+.ee-intro .ee-orb-field .extra-1{left:2%!important;top:12%!important}
+.ee-intro .ee-orb-field .extra-2{left:4%!important;top:29%!important}
+.ee-intro .ee-orb-field .extra-3{left:2%!important;top:48%!important}
+.ee-intro .ee-orb-field .extra-4{left:5%!important;top:68%!important}
+.ee-intro .ee-orb-field .extra-5{left:2%!important;top:86%!important}
+.ee-intro .ee-orb-field .extra-6{right:2%!important;left:auto!important;top:10%!important}
+.ee-intro .ee-orb-field .extra-7{right:4%!important;left:auto!important;top:27%!important}
+.ee-intro .ee-orb-field .extra-8{right:2%!important;left:auto!important;top:45%!important}
+.ee-intro .ee-orb-field .extra-9{right:5%!important;left:auto!important;top:64%!important}
+.ee-intro .ee-orb-field .extra-10{right:2%!important;left:auto!important;top:83%!important}
+.ee-intro .ee-orb-field .extra-11{left:10%!important;top:3%!important}
+.ee-intro .ee-orb-field .extra-12{right:10%!important;left:auto!important;top:4%!important}
+.ee-intro .ee-orb-field .extra-13{left:10%!important;top:94%!important}
+.ee-intro .ee-orb-field .extra-14{right:10%!important;left:auto!important;top:93%!important}
+.ee-intro .ee-orb-field .extra-15{left:1%!important;top:57%!important}
+.ee-intro .ee-orb-field .extra-16{right:1%!important;left:auto!important;top:75%!important}
+.ee-intro .ee-orb-field .orb-a{left:7%!important;top:18%!important}
+.ee-intro .ee-orb-field .orb-b{right:7%!important;top:20%!important}
+.ee-intro .ee-orb-field .orb-c{left:7%!important;bottom:18%!important}
+.ee-intro .ee-orb-field .orb-d{right:7%!important;bottom:16%!important}
