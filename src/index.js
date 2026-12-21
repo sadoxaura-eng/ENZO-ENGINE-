@@ -32,6 +32,125 @@ export default {
     const url = new URL(request.url);
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
 
+    // Google OpenID Connect authentication for public storefront members.
+    const cookieValue = (name) => {
+      const item = (request.headers.get("Cookie") || "").split(";").map(v => v.trim()).find(v => v.startsWith(name + "="));
+      return item ? item.slice(name.length + 1) : "";
+    };
+    const randomToken = (bytes = 32) => {
+      const data = crypto.getRandomValues(new Uint8Array(bytes));
+      return Array.from(data, b => b.toString(16).padStart(2, "0")).join("");
+    };
+    const sha256 = async (value) => {
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+      return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+    };
+    const googleRedirectUri = "https://enzo-engine.sadoxaura.workers.dev/api/auth/google/callback";
+
+    if (url.pathname === "/api/auth/google/start" && request.method === "GET") {
+      if (!env.GOOGLE_CLIENT_ID) return json({ error: "Google sign-in is not configured yet." }, 503);
+      const state = randomToken(24);
+      const nonce = randomToken(24);
+      const google = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+      google.search = new URLSearchParams({
+        client_id: env.GOOGLE_CLIENT_ID,
+        redirect_uri: googleRedirectUri,
+        response_type: "code",
+        scope: "openid email profile",
+        state,
+        nonce,
+        prompt: "select_account"
+      }).toString();
+      return new Response(null, {
+        status: 302,
+        headers: {
+          "Location": google.toString(),
+          "Set-Cookie": [
+            "enzo_oauth_state=" + state + "; Path=/api/auth/google; HttpOnly; Secure; SameSite=Lax; Max-Age=600",
+            "enzo_oauth_nonce=" + nonce + "; Path=/api/auth/google; HttpOnly; Secure; SameSite=Lax; Max-Age=600"
+          ].join(", "),
+          "Cache-Control": "no-store"
+        }
+      });
+    }
+
+    if (url.pathname === "/api/auth/google/callback" && request.method === "GET") {
+      const fail = (reason) => Response.redirect("https://enzo-engine.sadoxaura.workers.dev/login.html?auth_error=" + encodeURIComponent(reason), 302);
+      const code = url.searchParams.get("code");
+      const state = url.searchParams.get("state");
+      const savedState = cookieValue("enzo_oauth_state");
+      const nonce = cookieValue("enzo_oauth_nonce");
+      if (url.searchParams.has("error") || !code || !state || !savedState || state !== savedState || !nonce) return fail("cancelled_or_invalid_state");
+      if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return fail("google_not_configured");
+      try {
+        const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            code,
+            client_id: env.GOOGLE_CLIENT_ID,
+            client_secret: env.GOOGLE_CLIENT_SECRET,
+            redirect_uri: googleRedirectUri,
+            grant_type: "authorization_code"
+          })
+        });
+        const tokens = await tokenResponse.json();
+        if (!tokenResponse.ok || !tokens.id_token) return fail("token_exchange_failed");
+        const JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
+        const { payload } = await jwtVerify(tokens.id_token, JWKS, {
+          issuer: ["https://accounts.google.com", "accounts.google.com"],
+          audience: env.GOOGLE_CLIENT_ID
+        });
+        if (payload.nonce !== nonce || !payload.sub || !payload.email || payload.email_verified !== true) return fail("google_identity_not_verified");
+        const googleId = String(payload.sub);
+        const email = String(payload.email).toLowerCase();
+        const name = String(payload.name || email.split("@")[0]).slice(0, 120);
+        const avatar = typeof payload.picture === "string" ? payload.picture.slice(0, 1000) : "";
+        const userId = crypto.randomUUID();
+        await env.DB.prepare(
+          "INSERT INTO users (id,google_sub,email,name,avatar_url) VALUES (?,?,?,?,?) ON CONFLICT(google_sub) DO UPDATE SET email=excluded.email,name=excluded.name,avatar_url=excluded.avatar_url,updated_at=CURRENT_TIMESTAMP"
+        ).bind(userId, googleId, email, name, avatar).run();
+        const user = await env.DB.prepare("SELECT id FROM users WHERE google_sub=?").bind(googleId).first();
+        const session = randomToken(32);
+        const sessionHash = await sha256(session);
+        const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+        await env.DB.prepare("INSERT INTO sessions (id,user_id,token_hash,expires_at) VALUES (?,?,?,?)")
+          .bind(crypto.randomUUID(), user.id, sessionHash, expiresAt).run();
+        return new Response(null, {
+          status: 302,
+          headers: {
+            "Location": "https://enzo-engine.sadoxaura.workers.dev/login.html?auth=success",
+            "Set-Cookie": [
+              "__Host-enzo_session=" + session + "; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000",
+              "enzo_oauth_state=; Path=/api/auth/google; HttpOnly; Secure; SameSite=Lax; Max-Age=0",
+              "enzo_oauth_nonce=; Path=/api/auth/google; HttpOnly; Secure; SameSite=Lax; Max-Age=0"
+            ].join(", "),
+            "Cache-Control": "no-store"
+          }
+        });
+      } catch {
+        return fail("google_signin_failed");
+      }
+    }
+
+    if (url.pathname === "/api/auth/me" && request.method === "GET") {
+      const token = cookieValue("__Host-enzo_session");
+      if (!token) return json({ user: null });
+      const tokenHash = await sha256(token);
+      const user = await env.DB.prepare(
+        "SELECT u.id,u.email,u.name,u.avatar_url FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>CURRENT_TIMESTAMP LIMIT 1"
+      ).bind(tokenHash).first();
+      return json({ user: user || null });
+    }
+
+    if (url.pathname === "/api/auth/logout" && request.method === "POST") {
+      const token = cookieValue("__Host-enzo_session");
+      if (token) await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await sha256(token)).run();
+      return new Response(JSON.stringify({ ok: true }), {
+        headers: { "Content-Type": "application/json", "Set-Cookie": "__Host-enzo_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0", ...cors, "Cache-Control": "no-store" }
+      });
+    }
+
     if (url.pathname === "/api/health" && request.method === "GET") {
       try {
         await env.DB.prepare("SELECT 1").first();
