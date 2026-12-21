@@ -256,3 +256,48 @@ footer{height:54px;border-top:1px solid var(--line);padding:0 6%;display:flex;al
  line-height:1;transform:translateY(2px);
 }
 .facebook-button:disabled{opacity:.62;cursor:wait;transform:none}
+
+
+/* FINAL FIX: Facebook button must visually match Google button */
+.auth-options #facebook-signin{
+ box-sizing:border-box!important;
+ display:flex!important;
+ width:100%!important;
+ height:54px!important;
+ min-height:54px!important;
+ max-height:54px!important;
+ margin:12px 0 0!important;
+ padding:0 14px!important;
+ position:relative!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:12px!important;
+ overflow:hidden!important;
+ border:1px solid #ffffff24!important;
+ border-radius:5px!important;
+ background:#ffffff09!important;
+ color:#f8eefa!important;
+ box-shadow:none!important;
+ font:700 12px Inter,Arial,sans-serif!important;
+ text-align:center!important;
+}
+.auth-options #facebook-signin:hover{
+ transform:translateY(-2px)!important;
+ border-color:#4b91ff!important;
+ background:#1877f215!important;
+ box-shadow:none!important;
+}
+.auth-options #facebook-signin .facebook-f{
+ display:inline-flex!important;
+ flex:0 0 auto!important;
+ width:auto!important;height:auto!important;
+ margin:0!important;padding:0!important;
+ align-items:center!important;justify-content:center!important;
+ border:0!important;border-radius:0!important;
+ background:transparent!important;
+ color:#4b91ff!important;
+ font:900 25px Arial,sans-serif!important;
+ line-height:1!important;
+ transform:translateY(2px)!important;
+}
+.auth-options #facebook-signin:disabled{opacity:.62!important;cursor:wait!important;transform:none!important}
