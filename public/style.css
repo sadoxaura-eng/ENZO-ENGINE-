@@ -330,3 +330,6 @@ footer{border-color:#ff75bd22;background:#100710}
  .ee-intro-features{gap:7px 12px;font-size:7px;margin:10px 0 7px}
  .ee-intro-credit{font-size:8px}
 }
+
+/* Artwork already contains the ENZO ENGINE X title and feature labels. */
+.ee-intro-overlay{display:none!important}
