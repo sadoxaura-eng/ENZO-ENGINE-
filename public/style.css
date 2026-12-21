@@ -1222,7 +1222,11 @@ body.ee-quickview-open{overflow:hidden}
 }
 
 
-/* SYSTEM INITIALIZATION label above the third live-store statistic. */
-.ee-system-inline{justify-self:center;display:inline-flex;align-items:center;gap:7px;margin:0 0 3px;padding:6px 10px;border:1px solid #ff83c077;border-radius:999px;background:linear-gradient(110deg,#1b0b19dd,#35132ddd);color:#ffe0ef;font-family:'Space Grotesk',sans-serif;font-size:8px;font-weight:900;letter-spacing:1.35px;text-shadow:0 0 10px #ff75bd88;box-shadow:0 0 16px #ff4fa333,inset 0 0 10px #ff75bd12;white-space:nowrap}
-.ee-system-inline:before{content:"";width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#62f5b5;box-shadow:0 0 7px #62f5b5,0 0 13px #62f5b5aa;animation:ee-system-dot 1.4s ease-in-out infinite}
-@media(max-width:520px){.ee-system-inline{font-size:6px;letter-spacing:.8px;padding:5px 7px;gap:5px}}
+
+/* Refined LIVE STORE ACTIVITY metric cards and number typography. */
+.ee-live-stats-grid article{position:relative;align-content:center;gap:8px;min-height:104px;padding:15px 14px;border-radius:13px;transition:background .25s ease,box-shadow .25s ease}
+.ee-live-stats-grid article:hover{background:linear-gradient(145deg,#ffffff0a,#a78bfa0b);box-shadow:inset 0 0 22px #a78bfa0c}
+.ee-live-stats-grid article+article{border-left:1px solid #ffffff18}
+.ee-live-stats-grid strong{font-size:clamp(30px,5.2vw,44px);line-height:1.05;letter-spacing:-1.8px;background:linear-gradient(180deg,#ffffff 5%,#cbbcff 90%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 9px #a78bfa55)}
+.ee-live-stats-grid article span{font-size:10px;font-weight:700;letter-spacing:.35px;color:#aeb8d0}
+@media(max-width:520px){.ee-live-stats-grid article{min-height:88px;padding:12px 5px;gap:7px}.ee-live-stats-grid strong{font-size:clamp(25px,7vw,34px);letter-spacing:-1px}.ee-live-stats-grid article span{font-size:9px}}
