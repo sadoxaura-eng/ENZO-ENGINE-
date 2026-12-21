@@ -88,7 +88,10 @@ export default {
           })
         });
         const tokens = await tokenResponse.json();
-        if (!tokenResponse.ok || !tokens.id_token) return fail("token_exchange_failed");
+        if (!tokenResponse.ok || !tokens.id_token) {
+          const detail = String(tokens.error || "unknown") + (tokens.error_description ? ": " + String(tokens.error_description) : "");
+          return Response.redirect("https://enzo-engine.sadoxaura.workers.dev/login.html?auth_error=" + encodeURIComponent("token_exchange_failed:" + detail.slice(0,240)), 302);
+        }
         const JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
         const { payload } = await jwtVerify(tokens.id_token, JWKS, {
           issuer: ["https://accounts.google.com", "accounts.google.com"],
