@@ -162,3 +162,8 @@ html[dir="rtl"] .ee-intro-layout{direction:rtl}
 html[dir="rtl"] .ee-loading{direction:ltr}
 html[dir="rtl"] .ee-character-label{letter-spacing:1px!important}
 @media(max-width:700px){html[dir="rtl"] .hero-index{right:7%;left:auto}html[dir="rtl"] .hero-guardian{left:-12px;right:auto}}
+
+/* Arabic glyph shaping: remove decorative tracking that breaks connected letters */
+html[lang="ar"] [data-i18n],html[lang="ar"] .hero h1,html[lang="ar"] .section-head h2,html[lang="ar"] .support h2,html[lang="ar"] .track-section h2{letter-spacing:0!important;line-height:1.8}
+html[lang="ar"] .eyebrow,html[lang="ar"] .feature-row strong{letter-spacing:0!important}
+html[lang="ar"] .hero p,html[lang="ar"] .feature-row p,html[lang="ar"] .support p{line-height:2}
