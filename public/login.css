@@ -195,3 +195,38 @@ footer{height:54px;border-top:1px solid var(--line);padding:0 6%;display:flex;al
  .ee-global-orb,.ee-orb,.hero-orb{animation:ee-crystal-light 5.8s ease-in-out infinite alternate!important}
 }
 \n.facebook-button{height:51px;width:100%;margin-top:12px;border-radius:5px;border:1px solid #1877f2;background:linear-gradient(100deg,#1877f222,#1877f20b);color:#f4f7ff;display:flex;align-items:center;justify-content:center;gap:12px;font-weight:700;font-size:12px;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}.facebook-button:hover{transform:translateY(-2px);border-color:#4b91ff;background:#1877f233}.facebook-button:disabled{opacity:.62;cursor:wait}.facebook-f{font-family:Arial,sans-serif;font-size:22px;font-weight:900;color:#4b91ff}\n
+
+/* Premium Facebook sign-in button */
+.facebook-button{
+ min-height:62px;height:auto;margin-top:13px;padding:9px 14px;
+ display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:13px;
+ text-align:left;border:1px solid #397fe966;border-radius:8px;
+ background:linear-gradient(112deg,#1877f226 0%,#1556a91c 48%,#ffffff05 100%);
+ box-shadow:inset 0 1px 0 #ffffff12,0 8px 24px #061b3d25;
+ position:relative;overflow:hidden;
+}
+.facebook-button:before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(105deg,transparent 15%,#75b7ff12 48%,transparent 78%);
+ transform:translateX(-110%);transition:transform .55s ease;
+}
+.facebook-button:hover:before{transform:translateX(110%)}
+.facebook-button:hover{
+ transform:translateY(-2px);border-color:#6aabff;
+ background:linear-gradient(112deg,#1877f23b,#1556a92a);
+ box-shadow:0 10px 30px #075acb30,inset 0 1px 0 #ffffff20;
+}
+.facebook-icon-wrap{
+ width:36px;height:36px;border-radius:9px;display:grid;place-items:center;
+ background:linear-gradient(145deg,#2588ff,#0861d5);
+ border:1px solid #83bdff66;box-shadow:0 4px 14px #0861d555;
+}
+.facebook-f{font-family:Arial,sans-serif;font-size:27px;line-height:1;font-weight:900;color:#fff;transform:translateY(3px)}
+.facebook-label{display:flex;flex-direction:column;gap:4px;min-width:0}
+.facebook-title{font-size:12px;font-weight:800;letter-spacing:.1px;color:#f5f8ff}
+.facebook-caption{font-size:9px;font-weight:500;letter-spacing:.2px;color:#9dbce4}
+.facebook-meta{display:flex;align-items:center;gap:5px;padding:6px 8px;border:1px solid #75aefb35;border-radius:4px;background:#1877f215;color:#9cc8ff;font-size:7px;font-weight:900;letter-spacing:1.1px}
+.facebook-meta span{font-size:10px}
+.facebook-button:focus-visible{outline:2px solid #70b2ff;outline-offset:3px}
+.facebook-button:disabled{transform:none;opacity:.7}
+@media(max-width:480px){.facebook-button{min-height:60px;padding:8px 11px}.facebook-icon-wrap{width:34px;height:34px}}
