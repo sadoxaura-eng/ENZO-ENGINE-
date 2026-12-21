@@ -29,9 +29,9 @@ function applyEnzoManagedSettings(){
      const heading=document.createElement("h2");heading.textContent=String(item.title).slice(0,120);heading.style.cssText="font-size:clamp(22px,4vw,34px);margin:0 0 14px";
      const paragraph=document.createElement("p");paragraph.textContent=String(item.text).slice(0,1500);paragraph.style.cssText="line-height:1.8;white-space:pre-wrap;opacity:.86;margin:0";
      section.append(heading);
-     if(typeof item.image==="string"&&/^https?:\\/\\//i.test(item.image)){const img=document.createElement("img");img.src=item.image;img.alt=String(item.title).slice(0,120);img.loading="lazy";img.style.cssText="display:block;width:100%;max-height:360px;object-fit:cover;border-radius:16px;margin:16px 0";section.append(img)}
+     if(typeof item.image==="string"&&/^https?:\/\//i.test(item.image)){const img=document.createElement("img");img.src=item.image;img.alt=String(item.title).slice(0,120);img.loading="lazy";img.style.cssText="display:block;width:100%;max-height:360px;object-fit:cover;border-radius:16px;margin:16px 0";section.append(img)}
      section.append(paragraph);
-     if(typeof item.button==="string"&&item.button.trim()&&typeof item.link==="string"&&/^https?:\\/\\//i.test(item.link)){const link=document.createElement("a");link.href=item.link;link.target="_blank";link.rel="noopener noreferrer";link.textContent=item.button.slice(0,60);link.style.cssText="display:inline-flex;margin-top:18px;padding:11px 18px;border-radius:10px;background:var(--ee-admin-accent,#d946ef);color:white;text-decoration:none;font-weight:700";section.append(link)}
+     if(typeof item.button==="string"&&item.button.trim()&&typeof item.link==="string"&&/^https?:\/\//i.test(item.link)){const link=document.createElement("a");link.href=item.link;link.target="_blank";link.rel="noopener noreferrer";link.textContent=item.button.slice(0,60);link.style.cssText="display:inline-flex;margin-top:18px;padding:11px 18px;border-radius:10px;background:var(--ee-admin-accent,#d946ef);color:white;text-decoration:none;font-weight:700";section.append(link)}
      main.append(section);
    }
  }
