@@ -1102,7 +1102,7 @@ body.ee-quickview-open{overflow:hidden}
 .ee-live-stats-heading{display:flex;align-items:center;justify-content:center;gap:9px;color:#c9baff;font-size:10px;font-weight:900;letter-spacing:1.8px}
 .ee-live-dot{width:7px;height:7px;border-radius:50%;background:#58e6b1;box-shadow:0 0 12px #58e6b1;animation:ee-live-pulse 1.8s infinite}
 .ee-live-stats-heading small{margin-left:5px;padding:5px 8px;border:1px solid #ffffff20;border-radius:6px;color:#aeb4c7;font-size:8px;letter-spacing:1px}
-.ee-live-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:620px;margin:20px auto 12px}
+.ee-live-stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:820px;margin:20px auto 12px}
 .ee-live-stats-grid article{display:grid;gap:6px;padding:7px 14px}
 .ee-live-stats-grid article+article{border-left:1px solid #ffffff18}
 .ee-live-stats-grid strong{color:#f3edff;font-family:'Space Grotesk',sans-serif;font-size:clamp(28px,5vw,42px);font-weight:900;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}
