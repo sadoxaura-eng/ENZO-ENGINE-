@@ -172,7 +172,7 @@ export default {
         if (!profileResponse.ok || !profile.id || !profile.email) return fail("facebook_email_required");
         const facebookId = String(profile.id);
         const email = String(profile.email).trim().toLowerCase();
-        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return fail("facebook_email_required");
+        if (!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email)) return fail("facebook_email_required");
         const name = String(profile.name || email.split("@")[0]).slice(0, 120);
         const avatar = typeof profile.picture?.data?.url === "string" ? profile.picture.data.url.slice(0, 1000) : "";
         let user = await env.DB.prepare("SELECT id FROM users WHERE facebook_id=?").bind(facebookId).first();
