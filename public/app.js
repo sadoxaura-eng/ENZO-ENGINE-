@@ -1,3 +1,18 @@
+// Apply administrator-managed storefront settings without replacing language translations.
+(async()=>{
+ try{
+  const response=await fetch((window.ENZO_CONFIG?.API_BASE||"")+"/api/site-settings",{cache:"no-store"});
+  if(!response.ok)return; const {settings={}}=await response.json();
+  if(settings.hero_title){const h=document.querySelector(".hero h1");if(h)h.textContent=settings.hero_title;}
+  if(settings.hero_subtitle){const p=document.querySelector(".hero .hero-intro,.hero .intro,.hero p");if(p)p.textContent=settings.hero_subtitle;}
+  if(settings.hero_image){document.querySelectorAll(".hero-art,.ee-intro-art").forEach(img=>img.src=settings.hero_image);}
+  if(settings.accent_color)document.documentElement.style.setProperty("--ee-admin-accent",settings.accent_color);
+  if(settings.background_color)document.documentElement.style.setProperty("--ee-admin-background",settings.background_color);
+  if(settings.announcement){let bar=document.querySelector(".ee-admin-announcement");if(!bar){bar=document.createElement("div");bar.className="ee-admin-announcement";document.querySelector(".topbar")?.after(bar);}if(bar){bar.textContent=settings.announcement;bar.style.cssText="padding:10px 16px;text-align:center;font-weight:700;background:var(--ee-admin-accent,#d946ef);color:#fff";}}
+  if(settings.support_text){const p=document.querySelector(".support-caption");if(p)p.textContent=settings.support_text;}
+ }catch{}
+})();
+
 // ENZO ENGINE X intro: show once per tab; browser Back restores the page without replaying it.
 (()=>{
  const screen=document.querySelector("#ee-intro");
