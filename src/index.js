@@ -125,6 +125,65 @@ export default {
       }
     }
 
+    const getSessionUser = async () => {
+      const token = cookieValue("__Host-enzo_session");
+      if (!token) return null;
+      const tokenHash = await sha256(token);
+      return await env.DB.prepare(
+        "SELECT u.id,u.email,u.name,u.avatar_url,u.preferred_language,u.password_hash FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>CURRENT_TIMESTAMP LIMIT 1"
+      ).bind(tokenHash).first();
+    };
+
+    if (url.pathname === "/api/auth/account" && request.method === "GET") {
+      try {
+        const user = await getSessionUser();
+        if (!user) return json({ error: "Authentication required." }, 401);
+        return json({ user: { id: user.id, email: user.email, name: user.name, avatar_url: user.avatar_url, preferred_language: user.preferred_language || "en", has_password: Boolean(user.password_hash), google_connected: true } });
+      } catch {
+        return json({ error: "Unable to load account settings." }, 503);
+      }
+    }
+
+    if (url.pathname === "/api/auth/account" && request.method === "PATCH") {
+      try {
+        const user = await getSessionUser();
+        if (!user) return json({ error: "Authentication required." }, 401);
+        const body = await request.json().catch(() => null);
+        if (!body || (body.name !== undefined && (typeof body.name !== "string" || !body.name.trim() || body.name.trim().length > 120)) ||
+            (body.preferred_language !== undefined && !["en","ar","fr","es","hi","tr","zh","pt","id","ru"].includes(body.preferred_language))) {
+          return json({ error: "Invalid account settings." }, 400);
+        }
+        const name = body.name === undefined ? user.name : body.name.trim();
+        const language = body.preferred_language === undefined ? (user.preferred_language || "en") : body.preferred_language;
+        await env.DB.prepare("UPDATE users SET name=?,preferred_language=?,updated_at=CURRENT_TIMESTAMP WHERE id=?")
+          .bind(name, language, user.id).run();
+        return json({ ok: true, user: { name, preferred_language: language } });
+      } catch {
+        return json({ error: "Unable to save account settings." }, 503);
+      }
+    }
+
+    if (url.pathname === "/api/auth/password" && request.method === "POST") {
+      try {
+        const user = await getSessionUser();
+        if (!user) return json({ error: "Authentication required." }, 401);
+        const body = await request.json().catch(() => null);
+        if (!body || typeof body.password !== "string" || body.password.length < 10 || body.password.length > 128 ||
+            typeof body.confirm_password !== "string" || body.password !== body.confirm_password) {
+          return json({ error: "Password must be 10–128 characters and both entries must match." }, 400);
+        }
+        const toHex = (bytes) => Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, "0")).join("");
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(body.password), "PBKDF2", false, ["deriveBits"]);
+        const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 210000, hash: "SHA-256" }, material, 256);
+        const encoded = "pbkdf2$210000$" + toHex(salt) + "$" + toHex(bits);
+        await env.DB.prepare("UPDATE users SET password_hash=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(encoded, user.id).run();
+        return json({ ok: true, message: "Password saved. Google sign-in remains available." });
+      } catch {
+        return json({ error: "Unable to update password." }, 503);
+      }
+    }
+
     if (url.pathname === "/api/auth/me" && request.method === "GET") {
       const token = cookieValue("__Host-enzo_session");
       if (!token) return json({ user: null });
