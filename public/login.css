@@ -51,3 +51,6 @@ footer{height:54px;border-top:1px solid var(--line);padding:0 6%;display:flex;al
 .login-nav{border-bottom-color:#ff7ed51c}
 .back{padding:10px 13px;border:1px solid #ffffff19;border-radius:4px;background:#ffffff05}
 @media(max-width:480px){.auth-kicker{font-size:7px}.auth-card h2{font-size:42px}.security-line{gap:9px 13px}.visual-signature{margin-top:28px}}
+
+/* Live Google sign-in state */
+.google-button{cursor:pointer;transition:transform .2s,border-color .2s,background .2s}.google-button:hover{transform:translateY(-2px);border-color:#ff67c5;background:#ff3eb512}.google-button:disabled{opacity:.65;cursor:wait}.soon{color:#8de7b8;border-color:#8de7b855}.auth-feedback{min-height:18px;margin-top:14px;color:#a9e9c9;font-size:11px;line-height:1.6;overflow-wrap:anywhere}
