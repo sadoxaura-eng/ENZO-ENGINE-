@@ -39,3 +39,37 @@ nav{display:flex;gap:30px;color:#cdbbc9;font-size:13px}.header-actions{display:f
 
 /* Clear inventory visibility on every product card */
 .stock-note{display:inline-flex;align-items:center;gap:6px;width:fit-content;max-width:100%;margin:12px 0 2px;padding:8px 11px;border:1px solid #ff3eb577;border-radius:5px;background:#ff3eb51a;color:#ffd5ef!important;font-size:12px!important;font-weight:800;line-height:1.4!important;letter-spacing:.2px}.stock-note.stock-in{border-color:#55d6a477;background:#55d6a415;color:#a9f2d2!important}.stock-note.stock-out{border-color:#ff829077;background:#ff829015;color:#ffadb5!important}.stock-note.stock-unlimited{border-color:#ff3eb577}
+
+
+/* ENZO ENGINE X storefront visual refinement */
+.hero{min-height:640px;padding-top:145px;background:radial-gradient(ellipse at 78% 48%,#7e1a6440,transparent 35%),linear-gradient(110deg,#09050d 12%,#120918 62%,#09050d)}
+.hero:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.13;background-image:linear-gradient(90deg,#ff8bd511 1px,transparent 1px),linear-gradient(#ff8bd511 1px,transparent 1px);background-size:58px 58px;mask-image:linear-gradient(90deg,#000,transparent 78%)}
+.hero-overline{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.hero-live{width:7px;height:7px;border-radius:50%;background:#78e0a5;box-shadow:0 0 14px #78e0a5;animation:enzo-live 1.8s infinite}
+.hero-edition{font-size:8px;color:#8c738b;letter-spacing:1.6px;border-left:1px solid #ffffff22;padding-left:12px}
+.hero h1{position:relative;z-index:1;max-width:820px;font-size:clamp(58px,9vw,108px);letter-spacing:-5px}
+.hero p{position:relative;z-index:1;font-size:14px;max-width:470px}
+.hero .cta{position:relative;z-index:1;border-radius:3px;padding:17px 24px;letter-spacing:.6px;transition:transform .25s,box-shadow .25s}
+.hero-mark{right:8%;top:90px;font-size:clamp(250px,35vw,440px);color:#ff3eb508;text-shadow:0 0 3px #ff3eb52b}
+.hero-index{position:absolute;bottom:30px;left:10%;display:flex;align-items:center;gap:12px;color:#79677b;font-size:8px;letter-spacing:2px;z-index:1}
+.hero-index span:first-child{color:var(--pink2);font-weight:900}.hero-index i{width:42px;height:1px;background:linear-gradient(90deg,var(--pink),transparent)}
+.feature-row{background:#ffffff0c;border-color:#ffffff0c}
+.feature-row article{position:relative;overflow:hidden;min-height:175px;padding:38px 10%}
+.feature-row article:after{content:"";position:absolute;width:120px;height:120px;border:1px solid #ff3eb51c;border-radius:50%;right:-45px;bottom:-65px;box-shadow:0 0 0 18px #ff3eb508,0 0 0 36px #ff3eb505}
+.feature-row strong{font-size:9px;letter-spacing:2.4px}
+.feature-row h3{font-size:19px;margin:17px 0 8px}
+.store{position:relative;background:linear-gradient(180deg,#09050d,#0e0813 52%,#09050d)}
+.section-head{align-items:center}
+.section-head h2{font-size:clamp(30px,4vw,43px);letter-spacing:-1.5px}
+.section-head>span{padding:9px 12px;border:1px solid #ffffff1c;border-radius:3px;background:#ffffff05;letter-spacing:1px;text-transform:uppercase}
+.product,.empty{border-radius:7px;background:linear-gradient(145deg,#1b1022,#100a14);border-color:#ffffff18;box-shadow:0 12px 35px #0003}
+.product{min-height:245px;padding:26px;display:flex;flex-direction:column;align-items:flex-start}
+.product h3{font-size:19px;letter-spacing:-.3px}
+.product .price{font-size:18px;margin-top:8px}
+.product .stock-note{margin-top:14px}
+.product .order-button{margin-top:auto;align-self:stretch;border-radius:4px;transition:filter .2s,transform .2s}
+.product .order-button:hover{filter:brightness(1.12);transform:translateY(-2px)}
+.product .order-button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.7)}
+.support{border-top:1px solid #ffffff12}
+@keyframes enzo-live{50%{opacity:.35;box-shadow:0 0 3px #78e0a5}}
+@media(max-width:700px){.hero{min-height:560px;padding-top:112px}.hero h1{font-size:clamp(48px,12vw,68px);letter-spacing:-3px}.hero-edition{font-size:7px}.hero-index{left:7%;bottom:22px}.feature-row article{min-height:150px}.product{min-height:230px}}
