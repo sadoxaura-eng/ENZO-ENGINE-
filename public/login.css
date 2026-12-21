@@ -194,7 +194,9 @@ footer{height:54px;border-top:1px solid var(--line);padding:0 6%;display:flex;al
 @media(prefers-reduced-motion:reduce){
  .ee-global-orb,.ee-orb,.hero-orb{animation:ee-crystal-light 5.8s ease-in-out infinite alternate!important}
 }
-\n.facebook-button{height:51px;width:100%;margin-top:12px;border-radius:5px;border:1px solid #1877f2;background:linear-gradient(100deg,#1877f222,#1877f20b);color:#f4f7ff;display:flex;align-items:center;justify-content:center;gap:12px;font-weight:700;font-size:12px;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}.facebook-button:hover{transform:translateY(-2px);border-color:#4b91ff;background:#1877f233}.facebook-button:disabled{opacity:.62;cursor:wait}.facebook-f{font-family:Arial,sans-serif;font-size:22px;font-weight:900;color:#4b91ff}\n
+
+.facebook-button{height:51px;width:100%;margin-top:12px;border-radius:5px;border:1px solid #1877f2;background:linear-gradient(100deg,#1877f222,#1877f20b);color:#f4f7ff;display:flex;align-items:center;justify-content:center;gap:12px;font-weight:700;font-size:12px;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}.facebook-button:hover{transform:translateY(-2px);border-color:#4b91ff;background:#1877f233}.facebook-button:disabled{opacity:.62;cursor:wait}.facebook-f{font-family:Arial,sans-serif;font-size:22px;font-weight:900;color:#4b91ff}
+
 
 /* Premium Facebook sign-in button */
 .facebook-button{
@@ -230,3 +232,27 @@ footer{height:54px;border-top:1px solid var(--line);padding:0 6%;display:flex;al
 .facebook-button:focus-visible{outline:2px solid #70b2ff;outline-offset:3px}
 .facebook-button:disabled{transform:none;opacity:.7}
 @media(max-width:480px){.facebook-button{min-height:60px;padding:8px 11px}.facebook-icon-wrap{width:34px;height:34px}}
+
+
+/* Match Facebook button to the exact Google button layout */
+.google-button,.facebook-button{
+ height:54px;min-height:54px;width:100%;margin-top:0;
+ border-radius:5px;border:1px solid #ffffff24;
+ background:#ffffff09;color:#f8eefa;
+ display:flex;align-items:center;justify-content:center;gap:12px;
+ font-weight:700;font-size:12px;position:relative;
+ padding:0 14px;box-shadow:none;text-align:center;
+}
+.facebook-button{margin-top:12px;border-color:#ffffff24;background:#ffffff09}
+.facebook-button:hover{
+ transform:translateY(-2px);border-color:#4b91ff;
+ background:#1877f215;box-shadow:none;
+}
+.facebook-f{
+ display:inline-flex;align-items:center;justify-content:center;
+ width:20px;height:24px;border:0;border-radius:0;
+ background:transparent;color:#4b91ff;
+ font-family:Arial,sans-serif;font-size:25px;font-weight:900;
+ line-height:1;transform:translateY(2px);
+}
+.facebook-button:disabled{opacity:.62;cursor:wait;transform:none}
