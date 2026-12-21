@@ -1220,3 +1220,9 @@ body.ee-quickview-open{overflow:hidden}
 @media(max-width:700px){
   .ee-intro-corner.ee-corner-br{top:17px!important;right:17px!important;padding:8px 10px!important;font-size:7px!important;letter-spacing:1.3px!important}
 }
+
+
+/* SYSTEM INITIALIZATION label above the third live-store statistic. */
+.ee-system-inline{justify-self:center;display:inline-flex;align-items:center;gap:7px;margin:0 0 3px;padding:6px 10px;border:1px solid #ff83c077;border-radius:999px;background:linear-gradient(110deg,#1b0b19dd,#35132ddd);color:#ffe0ef;font-family:'Space Grotesk',sans-serif;font-size:8px;font-weight:900;letter-spacing:1.35px;text-shadow:0 0 10px #ff75bd88;box-shadow:0 0 16px #ff4fa333,inset 0 0 10px #ff75bd12;white-space:nowrap}
+.ee-system-inline:before{content:"";width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#62f5b5;box-shadow:0 0 7px #62f5b5,0 0 13px #62f5b5aa;animation:ee-system-dot 1.4s ease-in-out infinite}
+@media(max-width:520px){.ee-system-inline{font-size:6px;letter-spacing:.8px;padding:5px 7px;gap:5px}}
