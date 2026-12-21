@@ -1120,3 +1120,26 @@ body.ee-quickview-open{overflow:hidden}
 /* Move the Explore Store CTA clearly higher so it does not sit over the moving artwork. */
 .hero .cta{margin-top:0!important;transform:translateY(-28px)!important}
 .hero .cta:hover{transform:translateY(-32px)!important}
+
+
+/* Keep the Explore Store button in its own clear space, never over text or artwork. */
+.hero .cta{
+  position:relative!important;
+  z-index:5!important;
+  display:inline-flex!important;
+  margin-top:24px!important;
+  transform:none!important;
+}
+.hero .cta:hover{transform:translateY(-3px)!important}
+@media(max-width:700px){
+  .hero{
+    min-height:900px!important;
+    padding:100px 7% 390px!important;
+  }
+  .hero-art-wrap{
+    height:36%!important;
+    max-height:320px!important;
+  }
+  .hero .cta{margin-top:24px!important;transform:none!important}
+  .hero .cta:hover{transform:translateY(-3px)!important}
+}
