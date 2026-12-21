@@ -547,3 +547,23 @@ footer{border-color:#ff75bd22;background:#100710}
  .hero-art{width:100%!important;height:100%!important;object-fit:contain!important}
  .hero-overline,.hero h1,.hero p,.hero .cta{max-width:100%!important}
 }
+
+
+/* ENZO ENGINE X — animated neon orbit around the same intro artwork */
+.hero-art-wrap{isolation:isolate}
+.hero-art-wrap:after{
+ content:"";position:absolute;z-index:0;inset:7%;border-radius:48%;
+ border:1px solid transparent;
+ background:conic-gradient(from 0deg,transparent 0 58%,#ff4fa300 65%,#ff4fa3 76%,#ffd2e9 80%,#ff4fa300 87%,transparent 100%);
+ -webkit-mask:radial-gradient(ellipse,transparent 67%,#000 68%);
+ mask:radial-gradient(ellipse,transparent 67%,#000 68%);
+ filter:drop-shadow(0 0 7px #ff4fa3);
+ animation:ee-art-orbit 7s linear infinite;
+ pointer-events:none;
+}
+.hero-art{position:relative;z-index:1;animation:hero-art-float 5.2s ease-in-out infinite!important}
+@keyframes ee-art-orbit{to{transform:rotate(360deg)}}
+@media(max-width:700px){
+ .hero-art-wrap:after{inset:9%;filter:drop-shadow(0 0 5px #ff4fa3);animation-duration:9s}
+}
+@media(prefers-reduced-motion:reduce){.hero-art-wrap:after{animation:none!important}}
