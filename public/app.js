@@ -135,25 +135,35 @@ const dropSamples=[
  {name:"CYBER UI KIT — CLASSIC",category:"DESIGN",art:"ui",mark:"▣",tone:"blue",start:"2026-12-13T10:00:00Z",end:"2026-12-19T10:00:00Z"}
 ].map(p=>({...p,start:Date.parse(p.start),end:Date.parse(p.end)}));
 let dropClock=null;
-function renderDropSection(){
+async function renderDropSection(){
  const lang=languageSelect?.value||"en",t=dropCopy[lang]||dropCopy.en;
  let section=document.querySelector("#enzo-drop");
  if(!section){section=document.createElement("section");section.id="enzo-drop";section.className="ee-drop-section";document.querySelector("#store")?.before(section);}
  const dateFmt=new Intl.DateTimeFormat(lang==="ar"?"ar-MA":lang==="fr"?"fr-FR":lang==="es"?"es-ES":lang==="hi"?"hi-IN":lang==="tr"?"tr-TR":lang==="zh"?"zh-CN":lang==="pt"?"pt-PT":lang==="id"?"id-ID":lang==="ru"?"ru-RU":"en-US",{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
- section.innerHTML='<div class="ee-drop-heading"><div><span class="ee-drop-eyebrow">✦ '+t.eyebrow+'</span><h2>'+t.title+'</h2><p>'+t.intro+'</p></div><span class="ee-drop-brand">ENZO ENGINE <b>X</b></span></div><div class="ee-drop-grid">'+dropSamples.map((p,i)=>'<article class="ee-drop-card" data-drop-index="'+i+'"><div class="ee-drop-art demo-art demo-'+p.tone+'"><span class="demo-art-orbit"></span><span class="demo-art-mark">'+p.mark+'</span><span class="demo-art-word">ENZO <b>ENGINE X</b></span><span class="demo-art-code">/DROP_'+p.art.toUpperCase()+'</span><span class="ee-drop-demo">'+t.demo+'</span></div><div class="ee-drop-card-body"><div class="ee-drop-category">'+p.category+'</div><h3>'+p.name+'</h3><div class="ee-drop-dates"><span>'+t.released+': <b>'+dateFmt.format(p.start)+'</b></span><span>'+t.expires+': <b>'+dateFmt.format(p.end)+'</b></span></div><div class="ee-drop-count-label"></div><div class="ee-drop-countdown" aria-live="off"></div></div></article>').join("")+'</div>';
+ let records=dropSamples,loadedFromApi=false;
+ try{
+  const base=window.ENZO_CONFIG?.API_BASE||"";
+  if(base){const response=await fetch(base+"/api/drops");if(response.ok){const data=await response.json();records=(data.drops||[]).map(p=>({id:p.id,name:p.title,category:p.subtitle||"ENZO DROP",description:p.description||"",image:p.image_url||"",start:p.release_at?Date.parse(p.release_at):Date.now(),end:p.expires_at?Date.parse(p.expires_at):Date.now()+315360000000,fromDatabase:true}));loadedFromApi=true;}}
+ }catch{}
+ const cards=records.map((p,i)=>{
+  const artwork=p.image?'<img class="ee-drop-custom-art" src="'+escapeHtml(p.image)+'" alt="'+escapeHtml(p.name)+'" loading="lazy">':'<span class="demo-art-orbit"></span><span class="demo-art-mark">'+(p.mark||"✦")+'</span><span class="demo-art-word">ENZO <b>ENGINE X</b></span><span class="demo-art-code">/DROP_'+escapeHtml(p.art||"CUSTOM")+'</span>';
+  const badge=p.fromDatabase?"ENZO DROP":t.demo;
+  const end=Number.isFinite(p.end)?p.end:Date.now()+315360000000;
+  return '<article class="ee-drop-card" data-drop-index="'+i+'"><div class="ee-drop-art '+(p.tone?'demo-art demo-'+p.tone:'')+'">'+artwork+'<span class="ee-drop-demo">'+badge+'</span></div><div class="ee-drop-card-body"><div class="ee-drop-category">'+escapeHtml(p.category||"ENZO DROP")+'</div><h3>'+escapeHtml(p.name)+'</h3>'+(p.description?'<p>'+escapeHtml(p.description)+'</p>':'')+'<div class="ee-drop-dates"><span>'+t.released+': <b>'+dateFmt.format(new Date(p.start))+'</b></span><span>'+t.expires+': <b>'+dateFmt.format(new Date(end))+'</b></span></div><div class="ee-drop-count-label"></div><div class="ee-drop-countdown" aria-live="off"></div></div></article>';
+ }).join("");
+ section.innerHTML='<div class="ee-drop-heading"><div><span class="ee-drop-eyebrow">✦ '+t.eyebrow+'</span><h2>'+t.title+'</h2><p>'+t.intro+'</p></div><span class="ee-drop-brand">ENZO ENGINE <b>X</b></span></div><div class="ee-drop-grid">'+(cards||'<p class="ee-drop-empty">'+(lang==="ar"?"لا توجد إصدارات متاحة حالياً.":"No active drops right now.")+'</p>')+'</div>';
  const update=()=>{
   section.querySelectorAll("[data-drop-index]").forEach(card=>{
-   const p=dropSamples[Number(card.dataset.dropIndex)],left=p.end-Date.now(),label=card.querySelector(".ee-drop-count-label"),timer=card.querySelector(".ee-drop-countdown");
+   const p=records[Number(card.dataset.dropIndex)],left=p.end-Date.now(),label=card.querySelector(".ee-drop-count-label"),timer=card.querySelector(".ee-drop-countdown");
    if(left<=0){label.textContent=t.ended;timer.textContent=t.endedAt;card.classList.add("is-expired");return;}
    card.classList.remove("is-expired");label.textContent=t.live;
-   const total=Math.floor(left/1000),d=Math.floor(total/86400),h=Math.floor(total%86400/3600),m=Math.floor(total%3600/60),s=total%60;
-   timer.innerHTML='<span>'+d+'<small>'+t.day+'</small></span><i>:</i><span>'+String(h).padStart(2,"0")+'<small>'+t.hour+'</small></span><i>:</i><span>'+String(m).padStart(2,"0")+'<small>'+t.minute+'</small></span><i>:</i><span>'+String(s).padStart(2,"0")+'<small>'+t.second+'</small></span>';
+   const total=Math.floor(left/1000),d=Math.floor(total/86400),h=Math.floor(total%86400/3600),m=Math.floor(total%3600/60),ss=total%60;
+   timer.innerHTML='<span>'+d+'<small>'+t.day+'</small></span><i>:</i><span>'+String(h).padStart(2,"0")+'<small>'+t.hour+'</small></span><i>:</i><span>'+String(m).padStart(2,"0")+'<small>'+t.minute+'</small></span><i>:</i><span>'+String(ss).padStart(2,"0")+'<small>'+t.second+'</small></span>';
    if(left<86400000)card.classList.add("is-ending");
   });
  };
  update();if(dropClock)clearInterval(dropClock);dropClock=setInterval(update,1000);
 }
-
 async function loadProducts(){
  const lang=languageSelect?.value||"en";const t={...translations.en,...(translations[lang]||{})};
  const base=window.ENZO_CONFIG?.API_BASE||"";
