@@ -1155,3 +1155,15 @@ body.ee-quickview-open{overflow:hidden}
     white-space:normal!important;
   }
 }
+
+
+/* Live activity motion: animated status beacon and counting figures. */
+.ee-live-dot{position:relative;isolation:isolate;flex:0 0 8px;width:8px;height:8px;background:#58e6b1!important;box-shadow:0 0 10px #58e6b1,0 0 22px #58e6b188!important;animation:ee-live-beacon 1.35s ease-in-out infinite!important}
+.ee-live-dot:before,.ee-live-dot:after{content:"";position:absolute;inset:-5px;border:1px solid #58e6b1aa;border-radius:50%;animation:ee-live-ripple 2s ease-out infinite}
+.ee-live-dot:after{animation-delay:1s}
+.ee-live-stats-grid strong{display:inline-block;transform-origin:center;transition:text-shadow .25s}
+.ee-live-stats-grid strong.is-counting{animation:ee-count-pop .42s ease-out both;text-shadow:0 0 18px #c9baff88}
+@keyframes ee-live-beacon{0%,100%{transform:scale(.88);opacity:.78}50%{transform:scale(1.22);opacity:1}}
+@keyframes ee-live-ripple{0%{transform:scale(.55);opacity:.9}100%{transform:scale(2.8);opacity:0}}
+@keyframes ee-count-pop{0%{transform:translateY(7px) scale(.94);opacity:.55}100%{transform:translateY(0) scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.ee-live-dot,.ee-live-dot:before,.ee-live-dot:after,.ee-live-stats-grid strong.is-counting{animation:none!important}}
