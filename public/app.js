@@ -1,3 +1,5 @@
+// ENZO ENGINE X intro: short cinematic reveal, with a skip/enter control.
+(()=>{const screen=document.querySelector("#ee-intro"),button=document.querySelector("#ee-enter");if(!screen||!button)return;const finish=()=>{if(screen.classList.contains("is-leaving"))return;screen.classList.add("is-leaving");document.body.classList.remove("ee-intro-active");document.querySelector("main")?.classList.add("ee-main-reveal");window.setTimeout(()=>screen.remove(),900);};button.addEventListener("click",finish);window.setTimeout(finish,6500);})();
 const grid=document.querySelector("#products");
 const statusEl=document.querySelector("#api-status");
 const languageSelect=document.querySelector("#language");
