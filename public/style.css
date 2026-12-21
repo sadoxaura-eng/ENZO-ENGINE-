@@ -1180,3 +1180,7 @@ body.ee-quickview-open{overflow:hidden}
 @keyframes ee-live-spin{to{transform:rotate(360deg)}}
 @keyframes ee-stat-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @keyframes ee-number-glow{0%,100%{text-shadow:0 0 0 #c9baff00}50%{text-shadow:0 0 16px #c9baffaa}}
+
+
+/* Hide the intro corner label so it never visually overlaps storefront analytics. */
+.ee-intro-corner.ee-corner-br{display:none!important}
