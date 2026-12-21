@@ -788,3 +788,44 @@ body:after{
 .ee-intro .ee-orb-field .orb-b{right:7%!important;top:20%!important}
 .ee-intro .ee-orb-field .orb-c{left:7%!important;bottom:18%!important}
 .ee-intro .ee-orb-field .orb-d{right:7%!important;bottom:16%!important}
+
+
+/* ENZO ENGINE X — electric crystal shards replacing all floating spheres */
+.ee-global-orbs{z-index:0!important}
+.ee-global-orb,.ee-orb,.hero-orb{
+ display:block!important;
+ border:0!important;border-radius:2px!important;
+ clip-path:polygon(50% 0,100% 42%,61% 100%,0 58%)!important;
+ background:linear-gradient(135deg,#ffffff 0%,#b9f4ff 19%,#31c8ff 43%,#087cff 70%,#062a75 100%)!important;
+ box-shadow:none!important;
+ filter:drop-shadow(0 0 3px #c8f7ff) drop-shadow(0 0 8px #13aaff) drop-shadow(0 0 16px #087cff)!important;
+ opacity:.98!important;
+ animation:ee-crystal-drift 3.2s ease-in-out infinite!important;
+ animation-play-state:running!important;
+ will-change:transform,opacity;
+}
+.ee-global-orb{width:clamp(9px,1.25vw,17px)!important;height:clamp(13px,1.8vw,23px)!important}
+.ee-global-orb:nth-child(2n){width:8px!important;height:13px!important;animation-duration:2.5s!important}
+.ee-global-orb:nth-child(3n){width:14px!important;height:21px!important;animation-duration:3.7s!important}
+.ee-global-orb:nth-child(4n){animation-direction:alternate-reverse!important}
+.ee-orb-field .ee-orb{width:clamp(9px,1.15vw,16px)!important;height:clamp(14px,1.8vw,23px)!important}
+.ee-orb-field .ee-orb:after,.ee-global-orb:after,.ee-orb:after,.hero-orb:after{content:""!important;display:none!important}
+@keyframes ee-crystal-drift{
+ 0%{transform:translate3d(-12px,16px,0) rotate(-28deg) scale(.82);opacity:.68}
+ 25%{transform:translate3d(18px,-24px,0) rotate(42deg) scale(1.14);opacity:1}
+ 50%{transform:translate3d(-20px,-38px,0) rotate(112deg) scale(.94);opacity:.82}
+ 75%{transform:translate3d(25px,12px,0) rotate(205deg) scale(1.2);opacity:1}
+ 100%{transform:translate3d(-12px,16px,0) rotate(332deg) scale(.82);opacity:.68}
+}
+.ee-global-orb:nth-child(3n)::before,.ee-orb:nth-child(3n)::before{
+ content:"";position:absolute;left:46%;top:-55%;width:2px;height:210%;
+ background:linear-gradient(transparent,#e8fcff,transparent);
+ filter:drop-shadow(0 0 4px #52d7ff);
+}
+@media(max-width:640px){
+ .ee-global-orb{width:9px!important;height:14px!important;opacity:.95!important}
+ .ee-orb-field .ee-orb{width:9px!important;height:14px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .ee-global-orb,.ee-orb,.hero-orb{animation:ee-crystal-drift 3.2s ease-in-out infinite!important}
+}
