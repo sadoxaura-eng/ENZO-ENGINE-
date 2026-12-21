@@ -84,6 +84,7 @@ function setLanguage(lang){
  const track= document.querySelector("#track-form"); if(track){track.elements.reference.placeholder=lang==="ar"?"رقم الطلب (EE-XXXXXXXX)":lang==="fr"?"Référence de commande (EE-XXXXXXXX)":lang==="es"?"Referencia del pedido (EE-XXXXXXXX)":lang==="hi"?"ऑर्डर रेफ़रेंस (EE-XXXXXXXX)":lang==="tr"?"Sipariş referansı (EE-XXXXXXXX)":lang==="zh"?"订单编号 (EE-XXXXXXXX)":lang==="pt"?"Referência do pedido (EE-XXXXXXXX)":lang==="id"?"Referensi pesanan (EE-XXXXXXXX)":lang==="ru"?"Номер заказа (EE-XXXXXXXX)":"Order reference (EE-XXXXXXXX)";track.elements.email.placeholder=lang==="ar"?"البريد الإلكتروني":lang==="fr"?"Adresse e-mail":lang==="es"?"Correo electrónico":lang==="hi"?"ईमेल पता":lang==="tr"?"E-posta adresi":lang==="zh"?"电子邮箱":lang==="pt"?"Endereço de e-mail":lang==="id"?"Alamat email":lang==="ru"?"Электронная почта":"Email address";}
  try{localStorage.setItem("enzo-language",lang);}catch{}
  loadProducts();
+ renderDropSection();
 }
 const money=cents=>new Intl.NumberFormat(languageSelect?.value==="fr"?"fr-FR":languageSelect?.value==="ar"?"ar-MA":"en-US",{style:"currency",currency:"USD"}).format((cents||0)/100);
 const demoProducts=[
@@ -111,6 +112,46 @@ function renderDemoProducts(){
  const t=copy[lang]||copy.en;
  return demoProducts.map((p,i)=>'<article class="product demo-product"><div class="demo-art demo-'+p.tone+'"><span class="demo-art-orbit"></span><span class="demo-art-mark">'+p.mark+'</span><span class="demo-art-word">ENZO <b>ENGINE X</b></span><span class="demo-art-code">/'+p.art.toUpperCase()+'_X</span></div><div class="demo-product-meta"><small>'+t.categories[i]+'</small><span class="demo-pill">'+t.label+'</span></div><div class="demo-product-heading"><h3>'+p.name+'</h3><span class="demo-brand-tag">ENZO ENGINE <b>X</b></span></div><p>'+p.description+' '+t.desc+'</p><div class="demo-preview-price">'+t.soon+' <span>✦</span></div></article>').join("");
 }
+
+// ENZO DROP — fictional launch showcase with real-time expiry countdowns.
+const dropCopy={
+ en:{eyebrow:"LIMITED DIGITAL RELEASES",title:"ENZO DROP",intro:"Discover the latest drops before their timers run out.",live:"TIME LEFT",ended:"DROP ENDED",released:"Released",expires:"Expires",demo:"DEMO • NOT FOR SALE",day:"d",hour:"h",minute:"m",second:"s",endedAt:"Expired",soon:"Ending soon"},
+ ar:{eyebrow:"إصدارات رقمية محدودة",title:"إصدارات ENZO",intro:"اكتشف أحدث الإصدارات قبل انتهاء وقتها.",live:"الوقت المتبقي",ended:"انتهى الإصدار",released:"تاريخ الإصدار",expires:"ينتهي في",demo:"عرض تجريبي • غير متاح للبيع",day:"ي",hour:"س",minute:"د",second:"ث",endedAt:"انتهى",soon:"شارف على الانتهاء"},
+ fr:{eyebrow:"SORTIES NUMÉRIQUES LIMITÉES",title:"ENZO DROP",intro:"Découvrez les nouveautés avant la fin du compte à rebours.",live:"TEMPS RESTANT",ended:"OFFRE TERMINÉE",released:"Publié le",expires:"Expire le",demo:"DÉMO • NON DISPONIBLE À L’ACHAT",day:"j",hour:"h",minute:"m",second:"s",endedAt:"Terminé",soon:"Bientôt terminé"},
+ es:{eyebrow:"LANZAMIENTOS DIGITALES LIMITADOS",title:"ENZO DROP",intro:"Descubre las novedades antes de que termine el contador.",live:"TIEMPO RESTANTE",ended:"LANZAMIENTO FINALIZADO",released:"Publicado",expires:"Finaliza",demo:"DEMO • NO ESTÁ A LA VENTA",day:"d",hour:"h",minute:"m",second:"s",endedAt:"Finalizado",soon:"Termina pronto"},
+ hi:{eyebrow:"सीमित डिजिटल रिलीज़",title:"ENZO DROP",intro:"काउंटडाउन समाप्त होने से पहले नए रिलीज़ देखें।",live:"बाकी समय",ended:"रिलीज़ समाप्त",released:"जारी किया गया",expires:"समाप्ति",demo:"डेमो • बिक्री के लिए नहीं",day:"दि",hour:"घं",minute:"मि",second:"से",endedAt:"समाप्त",soon:"जल्द समाप्त"},
+ tr:{eyebrow:"SINIRLI DİJİTAL YAYINLAR",title:"ENZO DROP",intro:"Sayaç bitmeden en yeni yayınları keşfet.",live:"KALAN SÜRE",ended:"YAYIN SONA ERDİ",released:"Yayınlandı",expires:"Bitiş",demo:"DEMO • SATILIK DEĞİL",day:"g",hour:"s",minute:"d",second:"sn",endedAt:"Sona erdi",soon:"Yakında bitiyor"},
+ zh:{eyebrow:"限时数字新品",title:"ENZO DROP",intro:"在倒计时结束前探索最新发布。",live:"剩余时间",ended:"发布已结束",released:"发布时间",expires:"结束时间",demo:"演示 • 不出售",day:"天",hour:"时",minute:"分",second:"秒",endedAt:"已结束",soon:"即将结束"},
+ pt:{eyebrow:"LANÇAMENTOS DIGITAIS LIMITADOS",title:"ENZO DROP",intro:"Descubra as novidades antes que a contagem termine.",live:"TEMPO RESTANTE",ended:"LANÇAMENTO ENCERRADO",released:"Publicado",expires:"Termina em",demo:"DEMO • NÃO ESTÁ À VENDA",day:"d",hour:"h",minute:"m",second:"s",endedAt:"Encerrado",soon:"Termina em breve"},
+ id:{eyebrow:"RILIS DIGITAL TERBATAS",title:"ENZO DROP",intro:"Temukan rilisan terbaru sebelum hitung mundur berakhir.",live:"SISA WAKTU",ended:"RILIS BERAKHIR",released:"Dirilis",expires:"Berakhir",demo:"DEMO • TIDAK DIJUAL",day:"h",hour:"j",minute:"m",second:"d",endedAt:"Berakhir",soon:"Segera berakhir"},
+ ru:{eyebrow:"ОГРАНИЧЕННЫЕ ЦИФРОВЫЕ РЕЛИЗЫ",title:"ENZO DROP",intro:"Откройте новинки до окончания обратного отсчёта.",live:"ОСТАЛОСЬ",ended:"РЕЛИЗ ЗАВЕРШЁН",released:"Опубликовано",expires:"Завершится",demo:"ДЕМО • НЕ ПРОДАЁТСЯ",day:"д",hour:"ч",minute:"м",second:"с",endedAt:"Завершено",soon:"Скоро завершится"}
+};
+const dropSamples=[
+ {name:"NOVA AIM PRO — X EDITION",category:"GAMING TOOLS",art:"aim",mark:"N",tone:"violet",released:-0.15,expires:2},
+ {name:"NEON BOOST KIT — LIMITED",category:"PERFORMANCE",art:"boost",mark:"↗",tone:"cyan",released:-1.2,expires:3},
+ {name:"VOID ICON PACK — VOL. 01",category:"DIGITAL ASSETS",art:"icons",mark:"✧",tone:"pink",released:-5,expires:-3},
+ {name:"CYBER UI KIT — CLASSIC",category:"DESIGN",art:"ui",mark:"▣",tone:"blue",released:-8,expires:-2}
+].map(p=>({...p,start:Date.now()+p.released*86400000,end:Date.now()+p.expires*86400000}));
+let dropClock=null;
+function renderDropSection(){
+ const lang=languageSelect?.value||"en",t=dropCopy[lang]||dropCopy.en;
+ let section=document.querySelector("#enzo-drop");
+ if(!section){section=document.createElement("section");section.id="enzo-drop";section.className="ee-drop-section";document.querySelector("#store")?.before(section);}
+ const dateFmt=new Intl.DateTimeFormat(lang==="ar"?"ar-MA":lang==="fr"?"fr-FR":lang==="es"?"es-ES":lang==="hi"?"hi-IN":lang==="tr"?"tr-TR":lang==="zh"?"zh-CN":lang==="pt"?"pt-PT":lang==="id"?"id-ID":lang==="ru"?"ru-RU":"en-US",{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
+ section.innerHTML='<div class="ee-drop-heading"><div><span class="ee-drop-eyebrow">✦ '+t.eyebrow+'</span><h2>'+t.title+'</h2><p>'+t.intro+'</p></div><span class="ee-drop-brand">ENZO ENGINE <b>X</b></span></div><div class="ee-drop-grid">'+dropSamples.map((p,i)=>'<article class="ee-drop-card" data-drop-index="'+i+'"><div class="ee-drop-art demo-art demo-'+p.tone+'"><span class="demo-art-orbit"></span><span class="demo-art-mark">'+p.mark+'</span><span class="demo-art-word">ENZO <b>ENGINE X</b></span><span class="demo-art-code">/DROP_'+p.art.toUpperCase()+'</span><span class="ee-drop-demo">'+t.demo+'</span></div><div class="ee-drop-card-body"><div class="ee-drop-category">'+p.category+'</div><h3>'+p.name+'</h3><div class="ee-drop-dates"><span>'+t.released+': <b>'+dateFmt.format(p.start)+'</b></span><span>'+t.expires+': <b>'+dateFmt.format(p.end)+'</b></span></div><div class="ee-drop-count-label"></div><div class="ee-drop-countdown" aria-live="off"></div></div></article>').join("")+'</div>';
+ const update=()=>{
+  section.querySelectorAll("[data-drop-index]").forEach(card=>{
+   const p=dropSamples[Number(card.dataset.dropIndex)],left=p.end-Date.now(),label=card.querySelector(".ee-drop-count-label"),timer=card.querySelector(".ee-drop-countdown");
+   if(left<=0){label.textContent=t.ended;timer.textContent=t.endedAt;card.classList.add("is-expired");return;}
+   card.classList.remove("is-expired");label.textContent=t.live;
+   const total=Math.floor(left/1000),d=Math.floor(total/86400),h=Math.floor(total%86400/3600),m=Math.floor(total%3600/60),s=total%60;
+   timer.innerHTML='<span>'+d+'<small>'+t.day+'</small></span><i>:</i><span>'+String(h).padStart(2,"0")+'<small>'+t.hour+'</small></span><i>:</i><span>'+String(m).padStart(2,"0")+'<small>'+t.minute+'</small></span><i>:</i><span>'+String(s).padStart(2,"0")+'<small>'+t.second+'</small></span>';
+   if(left<86400000)card.classList.add("is-ending");
+  });
+ };
+ update();if(dropClock)clearInterval(dropClock);dropClock=setInterval(update,1000);
+}
+
 async function loadProducts(){
  const lang=languageSelect?.value||"en";const t={...translations.en,...(translations[lang]||{})};
  const base=window.ENZO_CONFIG?.API_BASE||"";
