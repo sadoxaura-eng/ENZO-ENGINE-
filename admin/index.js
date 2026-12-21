@@ -31,7 +31,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/api/products" && request.method === "GET") {
       const { results } = await env.DB.prepare(
-        "SELECT id,name,description,price_cents,category,stock,active,created_at FROM products ORDER BY created_at DESC"
+        "SELECT id,name,description,price_cents,category,stock,stock_unlimited,active,created_at FROM products ORDER BY created_at DESC"
       ).all();
       return json({ products: results || [] });
     }
@@ -44,10 +44,10 @@ export default {
       }
       const id = crypto.randomUUID();
       await env.DB.prepare(
-        "INSERT INTO products (id,name,description,price_cents,category,stock) VALUES (?,?,?,?,?,?)"
+        "INSERT INTO products (id,name,description,price_cents,category,stock,stock_unlimited) VALUES (?,?,?,?,?,?,?)"
       ).bind(id, body.name.trim().slice(0,120), String(body.description || "").slice(0,3000),
         body.price_cents, String(body.category || "Digital").slice(0,80),
-        Math.max(0, Math.floor(Number(body.stock) || 0))).run();
+        Math.max(0, Math.floor(Number(body.stock) || 0)), body.stock_unlimited === false ? 0 : 1).run();
       return json({ ok: true, id }, 201);
     }
 
