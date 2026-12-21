@@ -86,9 +86,20 @@ const demoProducts=[
 ];
 function renderDemoProducts(){
  const lang=languageSelect?.value||"en";
- const demoLabel=lang==="ar"?"عرض تجريبي • غير قابل للشراء":lang==="fr"?"APERÇU • NON DISPONIBLE À L’ACHAT":lang==="es"?"MUESTRA • NO DISPONIBLE PARA COMPRAR":lang==="hi"?"डेमो • बिक्री के लिए नहीं":lang==="tr"?"ÖNİZLEME • SATILIK DEĞİL":lang==="zh"?"演示 • 不可购买":lang==="pt"?"DEMO • NÃO ESTÁ À VENDA":lang==="id"?"DEMO • TIDAK DIJUAL":lang==="ru"?"ДЕМО • НЕ ПРОДАЁТСЯ":"DEMO • NOT FOR SALE";
- const demoDesc=lang==="ar"?"منتج تجريبي للعرض فقط. لن يتم إنشاء أي طلب أو دفع.":lang==="fr"?"Produit fictif de démonstration. Aucun achat ni paiement.":lang==="es"?"Producto ficticio de muestra. No se aceptan compras ni pagos.":"Fictional showcase item. No purchase or payment is available.";
- return demoProducts.map(p=>`<article class="product demo-product"><div class="demo-art demo-${p.tone}"><span class="demo-art-orbit"></span><span class="demo-art-mark">${p.mark}</span><span class="demo-art-word">ENZO <b>ENGINE X</b></span><span class="demo-art-code">/${p.art.toUpperCase()}_X</span></div><div class="demo-product-meta"><small>${p.category}</small><span class="demo-pill">${demoLabel}</span></div><div class="demo-product-heading"><h3>${p.name}</h3><span class="demo-brand-tag">ENZO ENGINE <b>X</b></span></div><p>${p.description} ${demoDesc}</p><div class="demo-preview-price">COMING SOON <span>✦</span></div></article>`).join("");
+ const copy={
+  en:{label:"DEMO • NOT FOR SALE",desc:"Fictional showcase item. No purchase or payment is available.",soon:"COMING SOON",categories:["TOOLS","GAMING","ASSETS","DESIGN","AUDIO","GAMING"]},
+  ar:{label:"عرض تجريبي • غير متاح للبيع",desc:"منتج تجريبي للعرض فقط. الشراء والدفع غير متاحين.",soon:"قريباً",categories:["أدوات","ألعاب","ملفات","تصميم","صوتيات","ألعاب"]},
+  fr:{label:"APERÇU • NON DISPONIBLE À L’ACHAT",desc:"Produit fictif de démonstration. Aucun achat ni paiement n’est disponible.",soon:"BIENTÔT",categories:["OUTILS","JEUX","RESSOURCES","DESIGN","AUDIO","JEUX"]},
+  es:{label:"MUESTRA • NO ESTÁ A LA VENTA",desc:"Producto ficticio de muestra. No se aceptan compras ni pagos.",soon:"PRÓXIMAMENTE",categories:["HERRAMIENTAS","JUEGOS","RECURSOS","DISEÑO","AUDIO","JUEGOS"]},
+  hi:{label:"डेमो • बिक्री के लिए नहीं",desc:"यह केवल प्रदर्शन के लिए काल्पनिक उत्पाद है। खरीद और भुगतान उपलब्ध नहीं हैं।",soon:"जल्द आ रहा है",categories:["टूल्स","गेमिंग","एसेट्स","डिज़ाइन","ऑडियो","गेमिंग"]},
+  tr:{label:"ÖNİZLEME • SATILIK DEĞİL",desc:"Bu yalnızca tanıtım amaçlı örnek bir üründür. Satın alma ve ödeme yapılamaz.",soon:"YAKINDA",categories:["ARAÇLAR","OYUN","DOSYALAR","TASARIM","SES","OYUN"]},
+  zh:{label:"演示 • 不出售",desc:"这是仅供展示的虚拟产品，不提供购买或付款。",soon:"即将推出",categories:["工具","游戏","素材","设计","音频","游戏"]},
+  pt:{label:"DEMO • NÃO ESTÁ À VENDA",desc:"Produto fictício para demonstração. Não há compras nem pagamentos.",soon:"EM BREVE",categories:["FERRAMENTAS","JOGOS","RECURSOS","DESIGN","ÁUDIO","JOGOS"]},
+  id:{label:"DEMO • TIDAK DIJUAL",desc:"Produk contoh fiktif untuk pratinjau. Pembelian dan pembayaran tidak tersedia.",soon:"SEGERA HADIR",categories:["ALAT","GAME","ASET","DESAIN","AUDIO","GAME"]},
+  ru:{label:"ДЕМО • НЕ ПРОДАЁТСЯ",desc:"Демонстрационный вымышленный продукт. Покупка и оплата недоступны.",soon:"СКОРО",categories:["ИНСТРУМЕНТЫ","ИГРЫ","РЕСУРСЫ","ДИЗАЙН","АУДИО","ИГРЫ"]}
+ };
+ const t=copy[lang]||copy.en;
+ return demoProducts.map((p,i)=>'<article class="product demo-product"><div class="demo-art demo-'+p.tone+'"><span class="demo-art-orbit"></span><span class="demo-art-mark">'+p.mark+'</span><span class="demo-art-word">ENZO <b>ENGINE X</b></span><span class="demo-art-code">/'+p.art.toUpperCase()+'_X</span></div><div class="demo-product-meta"><small>'+t.categories[i]+'</small><span class="demo-pill">'+t.label+'</span></div><div class="demo-product-heading"><h3>'+p.name+'</h3><span class="demo-brand-tag">ENZO ENGINE <b>X</b></span></div><p>'+p.description+' '+t.desc+'</p><div class="demo-preview-price">'+t.soon+' <span>✦</span></div></article>').join("");
 }
 async function loadProducts(){
  const lang=languageSelect?.value||"en";const t={...translations.en,...(translations[lang]||{})};
