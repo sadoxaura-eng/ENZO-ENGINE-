@@ -1055,3 +1055,37 @@ body.ee-quickview-open{overflow:hidden}
  .ee-quickview-description{margin:13px 0;font-size:12px}
  .ee-quickview-footer{margin-top:18px}
 }
+
+
+/* ENZO DROP — timed release showcase */
+.ee-drop-section{position:relative;z-index:1;padding:clamp(34px,5vw,64px) clamp(18px,5vw,64px);margin:0 auto 34px;max-width:1280px;overflow:hidden;border:1px solid #168fff35;border-radius:22px;background:radial-gradient(ellipse at 12% 0%,#087cff20,transparent 42%),linear-gradient(145deg,#0c1424ed,#090b16f5);box-shadow:0 18px 55px #0004}
+.ee-drop-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:26px}
+.ee-drop-eyebrow{color:#70caff;font-size:10px;font-weight:900;letter-spacing:2px}
+.ee-drop-heading h2{margin:9px 0 7px;color:#f4f8ff;font-size:clamp(28px,4vw,42px);letter-spacing:1px}
+.ee-drop-heading p{margin:0;color:#aebbd0;font-size:13px;line-height:1.7}
+.ee-drop-brand{flex:0 0 auto;padding:10px 13px;border:1px solid #38aaff55;border-radius:10px;color:#bceaff;font-size:10px;letter-spacing:1px;white-space:nowrap}
+.ee-drop-brand b{color:#55bfff}
+.ee-drop-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.ee-drop-card{min-width:0;overflow:hidden;border:1px solid #ffffff18;border-radius:15px;background:linear-gradient(160deg,#141c2b,#0a0e19);transition:border-color .2s,transform .2s}
+.ee-drop-card:hover{transform:translateY(-3px);border-color:#269eff88}
+.ee-drop-art{position:relative;display:grid;place-items:center;min-height:155px;margin:0!important;border-radius:0!important}
+.ee-drop-demo{position:absolute;left:9px;top:9px;max-width:calc(100% - 18px);padding:5px 7px;border:1px solid #ffffff38;border-radius:6px;background:#050914d9;color:#c7eaff;font-size:7px;font-weight:900;letter-spacing:.4px}
+.ee-drop-card-body{padding:14px}
+.ee-drop-category{color:#69c7ff;font-size:8px;font-weight:900;letter-spacing:1.1px}
+.ee-drop-card h3{min-height:38px;margin:7px 0 12px;color:#f1f5ff;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.ee-drop-dates{display:grid;gap:6px;padding:10px 0;border-top:1px solid #ffffff12;border-bottom:1px solid #ffffff12;color:#9baac0;font-size:9px}
+.ee-drop-dates b{display:block;margin-top:3px;color:#d9eaff;font-size:10px;font-weight:700}
+.ee-drop-count-label{margin-top:12px;color:#78cfff;font-size:8px;font-weight:900;letter-spacing:1.1px}
+.ee-drop-countdown{display:flex;align-items:center;gap:5px;margin-top:7px;color:#eaf7ff;font-family:ui-monospace,monospace;font-size:19px;font-weight:900}
+.ee-drop-countdown>span{display:flex;align-items:center;gap:2px}
+.ee-drop-countdown small{align-self:flex-end;padding-bottom:2px;color:#83b9db;font-size:8px;font-weight:700}
+.ee-drop-countdown i{color:#378fc9;font-style:normal;font-size:13px}
+.ee-drop-card.is-ending{border-color:#ffb35b88;box-shadow:0 0 18px #ff9f3b13}
+.ee-drop-card.is-ending .ee-drop-count-label{color:#ffc078}
+.ee-drop-card.is-expired{opacity:.7}
+.ee-drop-card.is-expired .ee-drop-countdown{color:#ff9aa8;font-size:13px}
+[dir=rtl] .ee-drop-section{text-align:right}
+[dir=rtl] .ee-drop-countdown{direction:ltr;justify-content:flex-start}
+@media(max-width:900px){.ee-drop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.ee-drop-section{padding:25px 13px;border-radius:15px}.ee-drop-heading{align-items:flex-start;flex-direction:column;gap:12px;margin-bottom:18px}.ee-drop-heading p{font-size:11px}.ee-drop-grid{gap:9px}.ee-drop-art{min-height:125px}.ee-drop-card-body{padding:10px}.ee-drop-card h3{font-size:11px;min-height:34px}.ee-drop-dates{font-size:8px}.ee-drop-dates b{font-size:9px}.ee-drop-countdown{font-size:15px;gap:3px}.ee-drop-countdown small{font-size:7px}.ee-drop-demo{font-size:6px}}
+@media(max-width:350px){.ee-drop-grid{grid-template-columns:1fr}.ee-drop-art{min-height:170px}}
