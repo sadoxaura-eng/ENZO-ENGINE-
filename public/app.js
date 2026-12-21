@@ -153,16 +153,17 @@ const openCart=()=>{
  const form=cartRoot.querySelector("#ee-cart-checkout");
  if(form)form.addEventListener("submit",async e=>{
   e.preventDefault();const submit=form.querySelector('[type="submit"]'),msg=form.querySelector("#ee-cart-message"),values=new FormData(form);submit.disabled=true;submit.textContent=t.cartSending;msg.textContent="";
-  const refs=[],failed=[];const base=window.ENZO_CONFIG?.API_BASE||"";
-  for(const item of usable){
+  const refs=[],failed=[],remaining=[];const base=window.ENZO_CONFIG?.API_BASE||"";
+  for(const item of usable){let failedQty=0;
    for(let i=0;i<Math.max(1,Number(item.qty)||1);i++){
     try{
      const response=await fetch(base+"/api/orders",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({product_id:item.product.id,customer_name:values.get("customer_name"),customer_email:values.get("customer_email"),customer_phone:values.get("customer_phone"),note:values.get("note")})});
      const data=await response.json();if(!response.ok)throw new Error(data.error||t.cartError);refs.push(data.reference);
-    }catch(err){failed.push(item.product.name+": "+(err.message||t.cartError));}
+    }catch(err){failedQty++;failed.push(item.product.name+": "+(err.message||t.cartError));}
    }
+   if(failedQty)remaining.push({id:item.id,qty:failedQty});
   }
-  if(refs.length){cartItems=[];saveCart();msg.innerHTML='<strong>'+escapeHtml(failed.length?t.cartPartial:t.cartDone)+'</strong><ul>'+refs.map(ref=>'<li>'+escapeHtml(ref)+'</li>').join("")+'</ul>'+(failed.length?'<p>'+failed.map(escapeHtml).join("<br>")+'</p>':'')+'<p class="payment-notice">'+escapeHtml(t.paymentNotice)+'</p>';form.querySelectorAll("input,textarea,button").forEach(x=>x.disabled=true);const tracker=document.querySelector("#track-form");if(tracker){tracker.elements.email.value=String(values.get("customer_email")||"").trim();} }
+  if(refs.length){cartItems=remaining;saveCart();msg.innerHTML='<strong>'+escapeHtml(failed.length?t.cartPartial:t.cartDone)+'</strong><ul>'+refs.map(ref=>'<li>'+escapeHtml(ref)+'</li>').join("")+'</ul>'+(failed.length?'<p>'+failed.map(escapeHtml).join("<br>")+'</p>':'')+'<p class="payment-notice">'+escapeHtml(t.paymentNotice)+'</p>';if(!remaining.length)form.querySelectorAll("input,textarea,button").forEach(x=>x.disabled=true);else{submit.disabled=false;submit.textContent=t.cartCheckout;}const tracker=document.querySelector("#track-form");if(tracker){tracker.elements.email.value=String(values.get("customer_email")||"").trim();} }
   else{msg.textContent=failed.join(" · ")||t.cartError;submit.disabled=false;submit.textContent=t.cartCheckout;}
  });
 };
