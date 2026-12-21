@@ -224,7 +224,7 @@ updateCartBadge();
   try{localStorage.setItem("ee-favourites-v1",JSON.stringify(favourites));}catch{}
   decorate();
  });
- const observer=new MutationObserver(()=>decorate());observer.observe(grid,{childList:true,subtree:true});
+ const observer=new MutationObserver(()=>decorate());observer.observe(grid,{childList:true,subtree:false});
  decorate();
  const support=document.createElement("a");support.className="ee-support-float";support.href="https://t.me/enzosaad";support.target="_blank";support.rel="noopener noreferrer";support.innerHTML='<span aria-hidden="true">✈</span><span></span>';support.setAttribute("aria-label","Contact ENZO on Telegram");document.body.append(support);
  function updateSupport(){support.querySelector("span:last-child").textContent=t().support;paintControls();}
