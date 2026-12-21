@@ -1021,3 +1021,37 @@ body:after{
 .product[hidden]{display:none!important}
 .ee-search-empty{grid-column:1/-1;padding:35px;text-align:center;border:1px dashed #ffffff25;border-radius:14px;color:#aeb4c7}
 @media(max-width:700px){.ee-discovery{grid-template-columns:1fr 1fr;gap:8px}.ee-search-wrap{grid-column:1/-1}.ee-fav-filter{grid-column:1/-1}.ee-discovery-select{font-size:10px;padding:12px 8px}}
+
+
+/* ENZO ENGINE X — product quick view */
+.ee-quickview[hidden]{display:none!important}
+.ee-quickview{position:fixed;z-index:1500;inset:0;display:grid;place-items:center;padding:18px}
+.ee-quickview-backdrop{position:absolute;inset:0;background:#03040bdc;backdrop-filter:blur(9px)}
+.ee-quickview-panel{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:min(760px,100%);max-height:min(620px,90dvh);overflow:auto;border:1px solid #5bbdff66;border-radius:22px;background:linear-gradient(145deg,#171528,#090d19 72%);box-shadow:0 25px 90px #000b,0 0 35px #168dff25}
+.ee-quickview-close{position:absolute;z-index:3;top:12px;right:12px;width:38px;height:38px;border:1px solid #ffffff35;border-radius:50%;background:#080d19eF;color:#fff;font-size:25px;line-height:1;cursor:pointer}
+.ee-quickview-art{display:grid;place-items:center;min-height:330px;padding:24px;background:radial-gradient(ellipse at 50% 45%,#247dff30,transparent 65%),linear-gradient(145deg,#11182a,#090b15)}
+.ee-quickview-art .demo-art{width:100%;height:100%;min-height:280px;margin:0;border-radius:16px}
+.ee-quickview-live-art{display:grid;place-items:center;width:100%;min-height:280px;border:1px solid #3eaaff55;border-radius:16px;background:radial-gradient(circle,#168dff33,transparent 65%);color:#c8edff;font-size:clamp(22px,4vw,38px);font-weight:900;letter-spacing:2px;text-align:center}
+.ee-quickview-content{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;padding:44px 32px 30px}
+.ee-quickview-eyebrow{color:#79cfff;font-size:10px;font-weight:900;letter-spacing:1.5px}
+.ee-quickview-content h2{margin:13px 0 10px;color:#fff;font-size:clamp(23px,4vw,34px);line-height:1.15;overflow-wrap:anywhere}
+.ee-quickview-category{color:#a9b5cc;font-size:11px;font-weight:800;letter-spacing:1px}
+.ee-quickview-description{margin:22px 0;color:#c2c9d9;font-size:13px;line-height:1.8}
+.ee-quickview-price{color:#8fd7ff;font-size:13px;font-weight:900}
+.ee-quickview-footer{margin-top:30px;padding-top:15px;width:100%;border-top:1px solid #ffffff1a;color:#9aa6bc;font-size:10px;letter-spacing:1.5px}
+.ee-quickview-footer b{color:#69c9ff}
+.ee-quickview-trigger{width:100%;min-height:38px;margin-top:8px;border:1px solid #3daaff88;border-radius:10px;background:linear-gradient(100deg,#087cff22,#a78bfa20);color:#bfeaff;font-size:11px;font-weight:900;cursor:pointer;transition:background .2s,border-color .2s}
+.ee-quickview-trigger:active,.ee-quickview-trigger:hover{border-color:#81d4ff;background:#087cff40}
+body.ee-quickview-open{overflow:hidden}
+[dir=rtl] .ee-quickview-panel{text-align:right}
+[dir=rtl] .ee-quickview-close{right:auto;left:12px}
+@media(max-width:620px){
+ .ee-quickview{padding:10px}
+ .ee-quickview-panel{grid-template-columns:1fr;max-height:92dvh;border-radius:17px}
+ .ee-quickview-art{min-height:185px;padding:15px}
+ .ee-quickview-art .demo-art,.ee-quickview-live-art{min-height:170px}
+ .ee-quickview-content{padding:22px 20px 20px}
+ .ee-quickview-content h2{font-size:23px}
+ .ee-quickview-description{margin:13px 0;font-size:12px}
+ .ee-quickview-footer{margin-top:18px}
+}
