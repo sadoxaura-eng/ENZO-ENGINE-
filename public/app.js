@@ -246,37 +246,55 @@ updateCartBadge();
  if(!grid)return;
  const lang=()=>document.querySelector("#language")?.value||"en";
  const words={
-  en:{search:"Search products…",all:"All products",saved:"Favourites",empty:"No matching products.",support:"Chat with ENZO",savedToast:"Added to favourites",removedToast:"Removed from favourites",cartToast:"Added to cart"},
-  ar:{search:"قلب على منتج…",all:"جميع المنتجات",saved:"المفضلة",empty:"ما لقينا حتى منتج.",support:"تواصل مع ENZO",savedToast:"تزاد للمفضلة",removedToast:"تحيد من المفضلة",cartToast:"تزاد للسلة"},
-  fr:{search:"Rechercher des produits…",all:"Tous les produits",saved:"Favoris",empty:"Aucun produit trouvé.",support:"Contacter ENZO",savedToast:"Ajouté aux favoris",removedToast:"Retiré des favoris",cartToast:"Ajouté au panier"}
+  en:{search:"Search products…",all:"All products",saved:"Favourites",empty:"No matching products.",category:"Category",sort:"Sort",featured:"Featured",az:"Name: A–Z",za:"Name: Z–A",support:"Chat with ENZO",savedToast:"Added to favourites",removedToast:"Removed from favourites",cartToast:"Added to cart"},
+  ar:{search:"قلب على منتج…",all:"جميع المنتجات",saved:"المفضلة",empty:"ما لقينا حتى منتج.",category:"التصنيف",sort:"الترتيب",featured:"المميزة",az:"الاسم: أ–ي",za:"الاسم: ي–أ",support:"تواصل مع ENZO",savedToast:"تزاد للمفضلة",removedToast:"تحيد من المفضلة",cartToast:"تزاد للسلة"},
+  fr:{search:"Rechercher des produits…",all:"Tous les produits",saved:"Favoris",empty:"Aucun produit trouvé.",category:"Catégorie",sort:"Trier",featured:"En vedette",az:"Nom : A–Z",za:"Nom : Z–A",support:"Contacter ENZO",savedToast:"Ajouté aux favoris",removedToast:"Retiré des favoris",cartToast:"Ajouté au panier"}
  };
  const t=()=>({...words.en,...(words[lang()]||{})});
  let favourites=[];try{favourites=JSON.parse(localStorage.getItem("ee-favourites-v1")||"[]");if(!Array.isArray(favourites))favourites=[];}catch{}
- let onlySaved=false,query="";
+ let onlySaved=false,query="",sortMode="featured";
  const toolbar=document.createElement("div");
  toolbar.className="ee-discovery";
- toolbar.innerHTML='<label class="ee-search-wrap"><span aria-hidden="true">⌕</span><input id="ee-product-search" type="search" autocomplete="off"></label><button type="button" class="ee-fav-filter" id="ee-fav-filter">♡ <span></span></button>';
+ toolbar.innerHTML='<label class="ee-search-wrap"><span aria-hidden="true">⌕</span><input id="ee-product-search" type="search" autocomplete="off"></label><select id="ee-category-filter" class="ee-discovery-select" aria-label="Category"></select><select id="ee-sort-products" class="ee-discovery-select" aria-label="Sort products"></select><button type="button" class="ee-fav-filter" id="ee-fav-filter">♡ <span></span></button>';
  grid.parentNode.insertBefore(toolbar,grid);
- const search=toolbar.querySelector("input"),filter=toolbar.querySelector("button");
+ const search=toolbar.querySelector("input"),filter=toolbar.querySelector("button"),categorySelect=toolbar.querySelector("#ee-category-filter"),sortSelect=toolbar.querySelector("#ee-sort-products");
  const toast=document.createElement("div");toast.className="ee-toast";toast.setAttribute("role","status");toast.setAttribute("aria-live","polite");document.body.append(toast);
  let toastTimer;
  function notify(message){toast.textContent=message;toast.classList.add("is-visible");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("is-visible"),1900);}
- function paintControls(){search.placeholder=t().search;filter.querySelector("span").textContent=onlySaved?t().all:t().saved;filter.classList.toggle("active",onlySaved);}
+ function paintControls(){
+  const labels=t();search.placeholder=labels.search;filter.querySelector("span").textContent=onlySaved?labels.all:labels.saved;filter.classList.toggle("active",onlySaved);
+  categorySelect.setAttribute("aria-label",labels.category);sortSelect.setAttribute("aria-label",labels.sort);
+  if(!categorySelect.options.length){
+   const categories=[...new Set([...grid.querySelectorAll(".product")].map(card=>card.querySelector("small")?.textContent?.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+   categorySelect.innerHTML='<option value="">'+labels.all+'</option>'+categories.map(c=>'<option value="'+escapeHtml(c.toLowerCase())+'">'+escapeHtml(c)+'</option>').join("");
+  }
+  sortSelect.innerHTML='<option value="featured">'+labels.featured+'</option><option value="az">'+labels.az+'</option><option value="za">'+labels.za+'</option>';
+  sortSelect.value=sortMode;
+ }
  function decorate(){
-  grid.querySelectorAll(".product").forEach(card=>{
+  const cards=[...grid.querySelectorAll(".product")];
+  cards.forEach(card=>{
    const title=card.querySelector("h3")?.textContent?.trim();if(!title)return;
    const id=card.dataset.eeFavId||(card.dataset.eeFavId=card.querySelector("[data-product-id]")?.dataset.productId||"demo:"+title);
    let button=card.querySelector(".ee-fav-button");
    if(!button){button=document.createElement("button");button.type="button";button.className="ee-fav-button";button.setAttribute("aria-label","Toggle favourite");card.prepend(button);}
    const active=favourites.includes(String(id));button.textContent=active?"♥":"♡";button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));
-   card.hidden=(onlySaved&&!active)||(query&&!card.textContent.toLowerCase().includes(query));
+   const category=card.querySelector("small")?.textContent?.trim().toLowerCase()||"";
+   card.hidden=(onlySaved&&!active)||(query&&!card.textContent.toLowerCase().includes(query))||(categorySelect.value&&category!==categorySelect.value);
+   card.style.order=String(cards.indexOf(card));
   });
+  if(sortMode!=="featured"){
+   const sorted=cards.slice().sort((a,b)=>{const x=a.querySelector("h3")?.textContent?.trim().toLowerCase()||"",y=b.querySelector("h3")?.textContent?.trim().toLowerCase()||"";return sortMode==="za"?y.localeCompare(x):x.localeCompare(y);});
+   sorted.forEach((card,index)=>card.style.order=String(index));
+  }
   let empty=grid.querySelector(".ee-search-empty");
-  const visible=[...grid.querySelectorAll(".product")].some(card=>!card.hidden);
+  const visible=cards.some(card=>!card.hidden);
   if(!visible){if(!empty){empty=document.createElement("div");empty.className="ee-search-empty";grid.append(empty);}empty.textContent=t().empty;}else empty?.remove();
   paintControls();
  }
  search.addEventListener("input",()=>{query=search.value.trim().toLowerCase();decorate();});
+ categorySelect.addEventListener("change",decorate);
+ sortSelect.addEventListener("change",()=>{sortMode=sortSelect.value;decorate();});
  filter.addEventListener("click",()=>{onlySaved=!onlySaved;decorate();});
  grid.addEventListener("click",e=>{
   const button=e.target.closest(".ee-fav-button");if(!button)return;
