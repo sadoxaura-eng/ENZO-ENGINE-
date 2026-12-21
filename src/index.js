@@ -206,6 +206,22 @@ export default {
       });
     }
 
+    if (url.pathname === "/api/analytics/visit" && request.method === "POST") {
+      try {
+        const body = await request.json().catch(() => ({}));
+        const page = typeof body.path === "string" && body.path.startsWith("/") ? body.path.slice(0,240) : "/";
+        const rawVisitor = cookieValue("enzo_visitor") || randomToken(24);
+        const visitorHash = await sha256(rawVisitor);
+        await env.DB.prepare("INSERT INTO site_analytics (id,visitor_hash,page_path) VALUES (?,?,?)")
+          .bind(crypto.randomUUID(), visitorHash, page).run();
+        const headers = new Headers({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+        if (!cookieValue("enzo_visitor")) headers.append("Set-Cookie", "enzo_visitor="+rawVisitor+"; Path=/; Max-Age=31536000; Secure; SameSite=Lax");
+        return new Response(JSON.stringify({ ok: true }), { headers });
+      } catch {
+        return json({ error: "Analytics temporarily unavailable." }, 503);
+      }
+    }
+
     if (url.pathname === "/api/health" && request.method === "GET") {
       try {
         await env.DB.prepare("SELECT 1").first();
@@ -402,12 +418,16 @@ export default {
 
       if (url.pathname === "/api/admin/dashboard" && request.method === "GET") {
         try {
-          const [p,o,u] = await Promise.all([
+          const [p,o,u,visits,uniqueVisitors,registrationsToday,visitsByDay] = await Promise.all([
             env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN active=1 THEN 1 ELSE 0 END) AS active FROM products").first(),
             env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) AS pending, SUM(CASE WHEN status='completed' THEN price_cents ELSE 0 END) AS completed_value FROM orders").first(),
-            env.DB.prepare("SELECT COUNT(*) AS total FROM users").first()
+            env.DB.prepare("SELECT COUNT(*) AS total FROM users").first(),
+            env.DB.prepare("SELECT COUNT(*) AS total FROM site_analytics").first(),
+            env.DB.prepare("SELECT COUNT(DISTINCT visitor_hash) AS total FROM site_analytics").first(),
+            env.DB.prepare("SELECT COUNT(*) AS total FROM users WHERE date(created_at)=date('now')").first(),
+            env.DB.prepare("SELECT date(viewed_at) AS day,COUNT(*) AS views,COUNT(DISTINCT visitor_hash) AS visitors FROM site_analytics WHERE viewed_at>=datetime('now','-6 days') GROUP BY date(viewed_at) ORDER BY day ASC").all()
           ]);
-          return json({ products:p || {}, orders:o || {}, users:u || {} });
+          return json({ products:p || {}, orders:o || {}, users:u || {}, analytics:{visits:visits?.total||0,unique_visitors:uniqueVisitors?.total||0,registrations_today:registrationsToday?.total||0,days:visitsByDay?.results||[]} });
         } catch { return json({ error:"Dashboard data unavailable. Check database migrations." },503); }
       }
 
@@ -503,6 +523,15 @@ export default {
     }
 
     if (url.pathname.startsWith("/api/")) return json({ error: "Not found" }, 404);
-    return env.ASSETS.fetch(request);
+    const assetResponse = await env.ASSETS.fetch(request);
+    const contentType = assetResponse.headers.get("Content-Type") || "";
+    if (request.method === "GET" && contentType.includes("text/html") && !url.pathname.startsWith("/admin")) {
+      return new HTMLRewriter().on("body", {
+        element(element) {
+          element.append('<script>fetch("/api/analytics/visit",{method:"POST",credentials:"same-origin",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({path:location.pathname})}).catch(()=>{});</script>', { html: true });
+        }
+      }).transform(assetResponse);
+    }
+    return assetResponse;
   }
 };
