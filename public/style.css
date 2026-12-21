@@ -660,3 +660,26 @@ footer{border-color:#ff75bd22;background:#100710}
 @keyframes ee-orb-drift{0%,100%{translate:0 0}50%{translate:0 -24px}}
 @media(max-width:640px){.ee-orb.orb-a{left:3%;top:16%}.ee-orb.orb-b{right:4%;top:12%}.ee-orb.orb-c{left:8%;bottom:10%}.ee-orb.orb-d{right:8%;bottom:9%}.hero-orb-a{right:5%;top:12%}.hero-orb-b{right:28%;bottom:8%}.hero-orb-c{right:4%;bottom:30%}}
 @media(prefers-reduced-motion:reduce){.ee-orb,.hero-orb{animation:none}}
+
+
+/* ENZO ENGINE X — smaller spheres, plus subtle floating orbs on every page */
+.ee-orb{width:clamp(16px,2.2vw,30px)!important;box-shadow:inset -5px -6px 10px #080612aa,inset 3px 3px 8px #fff7,0 0 12px #d946ef77,0 0 25px #8b5cf633!important}
+.ee-orb.orb-b{width:clamp(14px,1.8vw,25px)!important}
+.ee-orb.orb-c{width:clamp(12px,1.5vw,21px)!important}
+.ee-orb.orb-d{width:clamp(10px,1.2vw,17px)!important}
+.hero-orb{width:clamp(17px,2.2vw,30px)!important;box-shadow:inset -5px -6px 10px #080612aa,inset 3px 3px 8px #fff8,0 0 13px #a78bfa77,0 0 28px #8b5cf633!important}
+.hero-orb-b{width:20px!important}.hero-orb-c{width:15px!important}
+
+/* Two tiny ambient 3D spheres drift along the viewport on all storefront pages */
+body:after{
+ content:"";position:fixed;z-index:4;pointer-events:none;right:3.5vw;top:34vh;
+ width:17px;height:17px;border-radius:50%;
+ border:1px solid #f0c8ff99;
+ background:radial-gradient(circle at 30% 25%,#fff 0 3%,#ffd9ff 7%,#e879f9 18%,#8b5cf6 48%,#24153f 78%);
+ box-shadow:inset -4px -5px 8px #080612aa,inset 3px 3px 5px #fff8,0 0 12px #d946ef88;
+ animation:ee-global-orbit 8s linear infinite,ee-global-drift 11s ease-in-out infinite;
+}
+@keyframes ee-global-orbit{to{transform:rotate(360deg)}}
+@keyframes ee-global-drift{0%,100%{translate:0 0}50%{translate:-18px 36px}}
+@media(max-width:640px){body:after{right:5vw;width:13px;height:13px;top:29vh;opacity:.7}}
+@media(prefers-reduced-motion:reduce){body:after{animation:none}}
