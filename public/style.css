@@ -143,3 +143,22 @@ body.ee-intro-active{overflow:hidden}
 .ee-loading-status{letter-spacing:1.5px}
 .ee-enter{display:none!important}
 @media(max-width:700px){.ee-character-stage{height:43vh;max-height:350px}.ee-character-stage .ee-anime{max-height:340px;max-width:88vw;width:auto}.ee-character-label{font-size:10px!important;letter-spacing:3px!important}}
+
+/* Language typography and proper RTL layout */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800;900&display=swap');
+html[lang="ar"] body,html[lang="ar"] button,html[lang="ar"] input,html[lang="ar"] textarea,html[lang="ar"] select{font-family:'Noto Sans Arabic','DM Sans',Arial,sans-serif}
+html[dir="rtl"] body{text-align:right}
+html[dir="rtl"] .topbar,html[dir="rtl"] .header-actions,html[dir="rtl"] .section-head,html[dir="rtl"] .support,html[dir="rtl"] footer{direction:rtl}
+html[dir="rtl"] .hero{text-align:right}
+html[dir="rtl"] .hero-overline{flex-direction:row}
+html[dir="rtl"] .hero-index{left:auto;right:clamp(24px,10vw,155px);direction:rtl}
+html[dir="rtl"] .hero-guardian{right:auto;left:5%}
+html[dir="rtl"] .product{align-items:stretch;text-align:right}
+html[dir="rtl"] .track-form,html[dir="rtl"] .order-panel form{direction:rtl}
+html[dir="rtl"] .track-card-top,html[dir="rtl"] .track-meta{direction:rtl}
+html[dir="rtl"] .payment-notice{border-left:1px solid #a78bfa55;border-right:3px solid var(--accent)}
+html[dir="rtl"] .ee-intro-core{text-align:right}
+html[dir="rtl"] .ee-intro-layout{direction:rtl}
+html[dir="rtl"] .ee-loading{direction:ltr}
+html[dir="rtl"] .ee-character-label{letter-spacing:1px!important}
+@media(max-width:700px){html[dir="rtl"] .hero-index{right:7%;left:auto}html[dir="rtl"] .hero-guardian{left:-12px;right:auto}}
