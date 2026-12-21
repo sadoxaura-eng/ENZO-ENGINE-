@@ -129,12 +129,84 @@ export default {
       }
     }
 
+    const facebookRedirectUri = "https://enzo-engine.sadoxaura.workers.dev/api/auth/facebook/callback";
+
+    if (url.pathname === "/api/auth/facebook/start" && request.method === "GET") {
+      if (!env.FACEBOOK_APP_ID || !env.FACEBOOK_APP_SECRET) return json({ error: "Facebook sign-in is not configured yet." }, 503);
+      const state = randomToken(24);
+      const facebook = new URL("https://www.facebook.com/v24.0/dialog/oauth");
+      facebook.search = new URLSearchParams({
+        client_id: env.FACEBOOK_APP_ID,
+        redirect_uri: facebookRedirectUri,
+        response_type: "code",
+        scope: "public_profile,email",
+        state
+      }).toString();
+      const headers = new Headers({ "Location": facebook.toString(), "Cache-Control": "no-store" });
+      headers.append("Set-Cookie", "enzo_fb_state=" + state + "; Path=/api/auth/facebook; HttpOnly; Secure; SameSite=Lax; Max-Age=600");
+      return new Response(null, { status: 302, headers });
+    }
+
+    if (url.pathname === "/api/auth/facebook/callback" && request.method === "GET") {
+      const fail = (reason) => Response.redirect("https://enzo-engine.sadoxaura.workers.dev/login.html?auth_error=" + encodeURIComponent(reason), 302);
+      const code = url.searchParams.get("code");
+      const state = url.searchParams.get("state");
+      const savedState = cookieValue("enzo_fb_state");
+      if (url.searchParams.has("error") || !code || !state || !savedState || state !== savedState) return fail("facebook_cancelled_or_invalid_state");
+      if (!env.FACEBOOK_APP_ID || !env.FACEBOOK_APP_SECRET) return fail("facebook_not_configured");
+      try {
+        const tokenUrl = new URL("https://graph.facebook.com/v24.0/oauth/access_token");
+        tokenUrl.search = new URLSearchParams({
+          client_id: env.FACEBOOK_APP_ID,
+          client_secret: env.FACEBOOK_APP_SECRET,
+          redirect_uri: facebookRedirectUri,
+          code
+        }).toString();
+        const tokenResponse = await fetch(tokenUrl.toString(), { headers: { "Accept": "application/json" } });
+        const tokens = await tokenResponse.json();
+        if (!tokenResponse.ok || !tokens.access_token) return fail("facebook_token_exchange_failed");
+        const profileUrl = new URL("https://graph.facebook.com/me");
+        profileUrl.search = new URLSearchParams({ fields: "id,name,email,picture.type(large)", access_token: tokens.access_token }).toString();
+        const profileResponse = await fetch(profileUrl.toString(), { headers: { "Accept": "application/json" } });
+        const profile = await profileResponse.json();
+        if (!profileResponse.ok || !profile.id || !profile.email) return fail("facebook_email_required");
+        const facebookId = String(profile.id);
+        const email = String(profile.email).trim().toLowerCase();
+        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return fail("facebook_email_required");
+        const name = String(profile.name || email.split("@")[0]).slice(0, 120);
+        const avatar = typeof profile.picture?.data?.url === "string" ? profile.picture.data.url.slice(0, 1000) : "";
+        let user = await env.DB.prepare("SELECT id FROM users WHERE facebook_id=?").bind(facebookId).first();
+        if (user) {
+          await env.DB.prepare("UPDATE users SET email=?,name=?,avatar_url=?,updated_at=CURRENT_TIMESTAMP WHERE id=?")
+            .bind(email, name, avatar, user.id).run();
+        } else {
+          const existingEmail = await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first();
+          if (existingEmail) return fail("facebook_email_already_registered");
+          const userId = crypto.randomUUID();
+          await env.DB.prepare("INSERT INTO users (id,google_sub,facebook_id,email,name,avatar_url) VALUES (?,?,?,?,?,?)")
+            .bind(userId, "facebook:" + facebookId, facebookId, email, name, avatar).run();
+          user = { id: userId };
+        }
+        const session = randomToken(32);
+        const sessionHash = await sha256(session);
+        const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+        await env.DB.prepare("INSERT INTO sessions (id,user_id,token_hash,expires_at) VALUES (?,?,?,?)")
+          .bind(crypto.randomUUID(), user.id, sessionHash, expiresAt).run();
+        const headers = new Headers({ "Location": "https://enzo-engine.sadoxaura.workers.dev/login.html?auth=facebook_success", "Cache-Control": "no-store" });
+        headers.append("Set-Cookie", "__Host-enzo_session=" + session + "; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000");
+        headers.append("Set-Cookie", "enzo_fb_state=; Path=/api/auth/facebook; HttpOnly; Secure; SameSite=Lax; Max-Age=0");
+        return new Response(null, { status: 302, headers });
+      } catch {
+        return fail("facebook_signin_failed");
+      }
+    }
+
     const getSessionUser = async () => {
       const token = cookieValue("__Host-enzo_session");
       if (!token) return null;
       const tokenHash = await sha256(token);
       return await env.DB.prepare(
-        "SELECT u.id,u.email,u.name,u.avatar_url,u.preferred_language,u.password_hash FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>CURRENT_TIMESTAMP LIMIT 1"
+        "SELECT u.id,u.email,u.name,u.avatar_url,u.preferred_language,u.password_hash,u.google_sub,u.facebook_id FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>CURRENT_TIMESTAMP LIMIT 1"
       ).bind(tokenHash).first();
     };
 
@@ -142,7 +214,7 @@ export default {
       try {
         const user = await getSessionUser();
         if (!user) return json({ error: "Authentication required." }, 401);
-        return json({ user: { id: user.id, email: user.email, name: user.name, avatar_url: user.avatar_url, preferred_language: user.preferred_language || "en", has_password: Boolean(user.password_hash), google_connected: true } });
+        return json({ user: { id: user.id, email: user.email, name: user.name, avatar_url: user.avatar_url, preferred_language: user.preferred_language || "en", has_password: Boolean(user.password_hash), google_connected: Boolean(user.google_sub && !String(user.google_sub).startsWith("facebook:")), facebook_connected: Boolean(user.facebook_id) } });
       } catch {
         return json({ error: "Unable to load account settings." }, 503);
       }
