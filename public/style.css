@@ -603,3 +603,17 @@ footer{border-color:#ff75bd22;background:#100710}
 .demo-brand-tag{flex:0 0 auto;padding:7px 9px;border:1px solid #e879f977;border-radius:8px;background:linear-gradient(110deg,#e879f91c,#a78bfa1c);color:#ffd2fb;font-size:8px;font-weight:950;letter-spacing:.8px;white-space:nowrap;text-shadow:0 0 12px #e879f955;box-shadow:0 0 16px #e879f91a}
 .demo-brand-tag b{color:#ff8ce8}
 @media(max-width:390px){.demo-product-heading{align-items:flex-start;flex-direction:column}.demo-brand-tag{margin-top:8px}}
+
+
+/* Official Telegram links */
+.support{align-items:center;flex-wrap:wrap}
+.support-caption{margin:10px 0 0;color:var(--muted);font-size:12px}
+.social-links{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.social-link{display:flex;align-items:center;gap:12px;min-width:220px;padding:14px 16px;border:1px solid #e879f955;border-radius:13px;background:linear-gradient(135deg,#e879f916,#a78bfa0d);transition:transform .2s,border-color .2s,box-shadow .2s}
+.social-link:hover{transform:translateY(-4px);border-color:#e879f9;box-shadow:0 12px 30px #e879f91c}
+.social-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#e879f921;color:#f5a5ed;font-size:20px}
+.social-link>span:nth-child(2){display:grid;gap:4px}
+.social-link small{color:#aeb4c7;font-size:8px;font-weight:900;letter-spacing:1.3px}
+.social-link strong{color:#fff;font-size:13px}
+.social-link i{margin-left:auto;color:#f0a0ed;font-style:normal;font-size:17px}
+@media(max-width:700px){.support{align-items:flex-start;flex-direction:column}.social-links{width:100%;display:grid;grid-template-columns:1fr}.social-link{width:100%;min-width:0}}
